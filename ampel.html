@@ -437,7 +437,23 @@ body.embed .amp-stage .ampel-text{font-size:clamp(1.4rem,2.4vw,2.2rem)}
 body.embed .vetobox h2{font-size:1.3rem}
 </style>
 <link rel="stylesheet" href="lib/cd.css">
-<style>html.embed body{background:transparent}html.embed #vp .p-head .bars{display:none}html.embed #vp .p-head{justify-content:flex-end;padding-top:6px}html.embed #vp .p-body>div.muted:has(#vpTime){display:none!important}</style>
+<style>html.embed body{background:transparent}html.embed #vp .p-head .bars{display:none}html.embed #vp .p-head{justify-content:flex-end;padding-top:6px}html.embed #vp .p-body>div.muted:has(#vpTime){display:none!important}
+/* Foto-Ampel (Pawlin 14.12.2026): Grundbild mit gedimmten Lampen, die aktive Lampe aus dem Originalfoto */
+.ampel{background:url(img/ampel-aus.webp) center/contain no-repeat!important;aspect-ratio:600/1711;height:clamp(200px,40vh,440px);width:auto;padding:0!important;border-radius:0!important;display:block!important;position:relative}
+.ampel i{position:absolute!important;inset:0;width:auto!important;height:auto;aspect-ratio:auto!important;border-radius:0!important;background:url(img/ampel-foto.webp) center/contain no-repeat!important;box-shadow:none!important;opacity:0;transition:opacity .4s}
+.ampel i:nth-child(1){clip-path:ellipse(25.5% 8.95% at 38.9% 25.1%)}
+.ampel i:nth-child(2){clip-path:ellipse(25.5% 8.95% at 39.9% 50.7%)}
+.ampel i:nth-child(3){clip-path:ellipse(27.5% 9.65% at 41.3% 76.4%)}
+.ampel[data-l="r"] .lr,.ampel[data-l="y"] .ly,.ampel[data-l="g"] .lg{opacity:1;filter:brightness(1.08) saturate(1.1)}
+.ampel.veto{background-color:transparent!important;box-shadow:none!important}
+.ampel-x{width:70%!important}
+.ampel .ampel-x::before,.ampel .ampel-x::after{background:#fff;box-shadow:0 0 0 4px #111}
+.amp-stage .ampel{height:clamp(260px,56vh,600px)}
+.amp-off .ampel{height:clamp(170px,34vh,360px)}
+body.full .amp-stage .ampel{height:clamp(300px,70vh,760px)}
+body.embed .amp-stage .ampel{height:clamp(190px,40vh,380px)}
+body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
+</style>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
 </head>
 <body style="--tool:var(--gruen)">
