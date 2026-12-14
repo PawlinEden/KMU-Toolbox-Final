@@ -100,20 +100,6 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 }
 
 /* ---------- Alle Werkzeuge: Filter, Karten, Pop-up ---------- */
-/* Seite scrollt jetzt: Plakat füllt das erste Fenster, darunter alle Werkzeuge */
-html,body{height:auto}
-html{scroll-behavior:smooth}
-main{flex:none;display:block}
-.poster{flex:none!important;height:calc(100svh - 64px);min-height:420px}
-.to-tools{display:flex;justify-content:center;padding:0 0 18px;height:64px;align-items:flex-start}
-.to-tools a{font-weight:700;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:.45em 1.1em;background:transparent}
-.to-tools a:hover{background:var(--white)}
-@media (max-width:700px){.poster{height:auto;min-height:0}.to-tools{height:auto;padding-top:12px}}
-.tb{padding:clamp(24px,4vw,56px) max(16px,6vw) clamp(24px,4vw,48px);border-top:3px solid var(--orange)}
-.tb-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:18px}
-.tb h2{margin:0;font-family:var(--head);font-weight:900;font-size:clamp(1.6rem,3vw,2.6rem);line-height:1}
-.tb h2 span{display:inline-block;background:var(--orange);color:var(--white);padding:.12em .5em .18em;transform:rotate(-2deg);margin-left:-.3em}
-.tb-about{font-weight:700;color:var(--orange);text-decoration:none;border-bottom:2px solid currentColor}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;background:var(--white);border-radius:6px;padding:14px 16px;box-shadow:0 1px 0 #2b211c14}
 .filters label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.86rem}
 .filters select{font:inherit;font-weight:400;font-size:.95rem;padding:.5em .6em;border:2px solid #d8cfc2;border-radius:4px;background:var(--white);color:var(--ink);min-height:42px}
@@ -123,17 +109,6 @@ main{flex:none;display:block}
 .chip{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:.35em .9em;font-weight:700;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--white)}
 .f-reset{border:0;background:none;color:var(--orange);font-weight:700;cursor:pointer;text-decoration:underline}
-.grid-title{font-family:var(--head);font-weight:900;font-size:1.3rem;margin:26px 0 12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.card{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--white);border:0;border-radius:6px;padding:0 0 16px;cursor:pointer;overflow:hidden;box-shadow:0 1px 0 #2b211c14;transition:transform .2s,box-shadow .2s;font:inherit;color:inherit}
-.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px #2b211c24}
-.card .ct{display:block;margin:18px 0 12px -8px;padding:.3em 1em .36em 1.1em;width:max-content;max-width:calc(100% + 8px);background:var(--c);color:var(--tc,#fff);font-family:var(--head);font-weight:900;font-size:1.3rem;transform:rotate(-4deg);transform-origin:0 100%}
-.card .ca{margin:0 16px 6px;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
-.card .cd{margin:0 16px 12px;line-height:1.45}
-.card .cm{margin:auto 16px 0;display:flex;flex-wrap:wrap;gap:6px}
-.card .cm span{font-size:.78rem;background:var(--creme);border-radius:999px;padding:.2em .7em}
-.card.soon{cursor:pointer;background:repeating-linear-gradient(-45deg,#fff,#fff 12px,#faf6f0 12px,#faf6f0 24px)}
-.empty{padding:20px;background:var(--white);border-radius:6px}
 .c-lila{--c:var(--lila)} .c-blau{--c:var(--blau)} .c-gruen{--c:var(--gruen);--tc:var(--ink)} .c-orange{--c:var(--orange)} .c-rosa{--c:var(--rosa)}
 dialog.pop{border:0;border-radius:8px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--creme);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog.pop::backdrop{background:#2b211c99}
@@ -151,6 +126,27 @@ dialog.pop::backdrop{background:#2b211c99}
 .btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn.primary:hover{background:#B8441A;border-color:#B8441A}
 @media (max-width:560px){.sb th{width:42%}}
+
+/* Oben rechts: Filter und Über das Projekt */
+.topbar{position:absolute;top:clamp(10px,1.6vw,22px);right:max(12px,2vw);z-index:20;display:flex;gap:10px;align-items:center}
+.tbtn{display:inline-flex;align-items:center;gap:.45em;border:2px solid var(--ink);background:var(--creme);color:var(--ink);border-radius:999px;padding:.5em 1.1em;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;min-height:44px}
+.tbtn:hover{background:var(--white)}
+.tbtn[aria-expanded="true"]{background:var(--ink);color:var(--white)}
+.tbtn .n{background:var(--orange);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.fpanel{position:absolute;top:calc(clamp(10px,1.6vw,22px) + 56px);right:max(12px,2vw);z-index:20;width:min(900px,calc(100vw - 24px));background:var(--creme);border-radius:8px;padding:14px;box-shadow:0 16px 40px #2b211c40}
+.fpanel .f-foot{margin:12px 2px 2px}
+@media (max-width:700px){html,body{height:auto}main{flex:none}.topbar{position:static;justify-content:flex-end;padding:10px 12px 4px}.tbtn{font-size:13px;padding:.4em .8em;min-height:38px}.fpanel{top:58px;max-height:75vh;overflow:auto}}
+main{position:relative}
+/* Werkzeuge ohne Bild: Etikett als schräger Farbbalken */
+.tool .label.tl{width:auto}
+.tool .label.tl .in{background:var(--c);padding:.32em .75em .4em;transform-origin:50% 50%;rotate:var(--r,-4deg);box-shadow:0 .3cqw .6cqw #2b211c26}
+.tool .label.tl b{position:static;display:block;font-size:1.6cqw;transform:none;padding:0;color:var(--tc,#fff)}
+.tool .label.tl.soon .in{background:repeating-linear-gradient(-45deg,var(--rosa),var(--rosa) .6cqw,#ec8bb9 .6cqw,#ec8bb9 1.2cqw)}
+.tool.c-orange{--c:var(--orange)} .tool.c-rosa{--c:var(--rosa)}
+/* Gefilterte Werkzeuge treten zurück */
+.is-open .tool.off .pic,.is-open .tool.off .label{opacity:.14;filter:grayscale(1);pointer-events:none}
+.list .off{display:none}
+.list button{font:inherit}
 
 /* Gespeicherte Runden */
 .store{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;padding-block:clamp(10px,1.6vh,24px);padding-left:max(16px,11.484cqw);padding-right:max(16px,11.484cqw)}
@@ -176,6 +172,21 @@ footer .r{text-align:right}
 </head>
 <body>
 <main>
+  <div class="topbar">
+    <button class="tbtn" type="button" id="fBtn" aria-expanded="false" aria-controls="fPanel">Filter <span class="n" id="fN" hidden>0</span> <span aria-hidden="true">▾</span></button>
+    <a class="tbtn" href="projekt.html">Über das Projekt</a>
+  </div>
+  <div class="fpanel" id="fPanel" hidden>
+    <form class="filters" id="filters" aria-label="Werkzeuge filtern"></form>
+    <div class="f-foot">
+      <div class="f-art" role="group" aria-label="Art der Werkzeuge">
+        <button class="chip" type="button" data-art="" aria-pressed="true">Alle</button>
+        <button class="chip" type="button" data-art="digital" aria-pressed="false">Digital</button>
+        <button class="chip" type="button" data-art="analog" aria-pressed="false">Analog</button>
+      </div>
+      <span><span id="fCount" aria-live="polite"></span> <button class="f-reset" type="button" id="fReset" hidden>Filter zurücksetzen</button></span>
+    </div>
+  </div>
   <section class="poster" id="poster">
     <svg class="head" id="head" viewBox="0 0 1280 330" role="img" aria-label="KMU-Meeting-Tools, Netzwerk Großbeerenstraße">
       <rect x="-152.67" y="63.8" width="1082.2" height="117.9" fill="#DE5A27" transform="translate(-7.62 27.39) rotate(-4)"/>
@@ -192,44 +203,23 @@ footer .r{text-align:right}
     </button>
     <div class="hint" id="hint"><span>Werkzeugkasten anklicken</span></div>
     <nav class="tools" id="tools" aria-label="Werkzeuge">
-      <a class="tool t-agenda" href="agenda.html" style="--i:0" title="Alle sammeln Begriffe, daraus entsteht eine Wortwolke. Danach priorisieren alle die Themen für die Agenda." aria-label="Agendafindung: Alle sammeln Begriffe, daraus entsteht eine Wortwolke. Danach priorisieren alle die Themen für die Agenda." tabindex="-1">
+      <a class="tool t-agenda" data-id="agendafindung" href="agenda.html" style="--i:0" title="Alle sammeln Begriffe, daraus entsteht eine Wortwolke. Danach priorisieren alle die Themen für die Agenda." aria-label="Agendafindung: Alle sammeln Begriffe, daraus entsteht eine Wortwolke. Danach priorisieren alle die Themen für die Agenda." tabindex="-1">
         <span class="pic" style="left:14.820cqw;top:26.523cqw;width:17.398cqw;--fx:26.480cqw;--fy:15.820cqw;"><img src="img/notes.webp" alt="" draggable="false"></span>
         <span class="label" style="left:16.961cqw;top:33.281cqw;width:21.469cqw;--fx:22.305cqw;--fy:14.031cqw;"><span class="in"><img src="img/labelAgenda.webp" alt="" draggable="false"><b>Agendafindung</b></span></span>
       </a>
-      <a class="tool t-begriffe" href="begriffe.html" style="--i:1" title="Alle lesen ihre Sätze vor, die Moderation trägt die genannten Begriffe ein. Je öfter ein Begriff fällt, desto größer wird er." aria-label="Begriffssammlung: Alle lesen ihre Sätze vor, die Moderation trägt die genannten Begriffe ein. Je öfter ein Begriff fällt, desto größer wird er." tabindex="-1">
+      <a class="tool t-begriffe" data-id="begriffssammlung" href="begriffe.html" style="--i:1" title="Alle lesen ihre Sätze vor, die Moderation trägt die genannten Begriffe ein. Je öfter ein Begriff fällt, desto größer wird er." aria-label="Begriffssammlung: Alle lesen ihre Sätze vor, die Moderation trägt die genannten Begriffe ein. Je öfter ein Begriff fällt, desto größer wird er." tabindex="-1">
         <span class="pic" style="left:39.359cqw;top:17.320cqw;width:20.961cqw;--fx:0.160cqw;--fy:19.855cqw;"><img src="img/mouth.webp" alt="" draggable="false"></span>
         <span class="label" style="left:44.141cqw;top:29.398cqw;width:24.984cqw;--fx:-6.633cqw;--fy:17.797cqw;"><span class="in"><img src="img/labelBegriffe.webp" alt="" draggable="false"><b>Begriffssammlung</b></span></span>
       </a>
-      <a class="tool t-timer" href="ampel.html" style="--i:2" title="Alle zeigen am Handy anonym Grün, Gelb oder Rot. Dazu ein Timer für jeden Agendapunkt." aria-label="Stimmungsampel: Alle zeigen am Handy anonym Grün, Gelb oder Rot. Dazu ein Timer für jeden Agendapunkt." tabindex="-1">
+      <a class="tool t-timer" data-id="stimmungsampel" href="ampel.html" style="--i:2" title="Alle zeigen am Handy anonym Grün, Gelb oder Rot. Dazu ein Timer für jeden Agendapunkt." aria-label="Stimmungsampel: Alle zeigen am Handy anonym Grün, Gelb oder Rot. Dazu ein Timer für jeden Agendapunkt." tabindex="-1">
         <span class="pic" style="left:65.969cqw;top:25.508cqw;width:22.961cqw;--fx:-27.449cqw;--fy:16.129cqw;"><img src="img/clock.webp" alt="" draggable="false"></span>
         <span class="label" style="left:63.500cqw;top:34.367cqw;width:24.984cqw;--fx:-26.172cqw;--fy:13.375cqw;"><span class="in"><img src="img/labelAmpel.webp" alt="" draggable="false"><b style="color:var(--ink)">Stimmungsampel</b></span></span>
       </a>
     </nav>
     <button class="close" id="close" type="button">Kasten schließen</button>
   </div></section>
-  <nav class="list" aria-label="Werkzeuge als Liste">
-    <a href="agenda.html" style="--c:var(--lila)">Agendafindung <span aria-hidden="true">→</span></a>
-    <a href="begriffe.html" style="--c:var(--blau)">Begriffssammlung <span aria-hidden="true">→</span></a>
-    <a href="ampel.html" style="--c:var(--gruen)">Stimmungsampel <span aria-hidden="true">→</span></a>
-  </nav>
+  <nav class="list" id="list" aria-label="Werkzeuge als Liste"></nav>
 
-  <div class="to-tools"><a href="#werkzeuge">Alle Werkzeuge filtern ↓</a></div>
-  <section class="tb" id="werkzeuge" aria-labelledby="tbTitle">
-    <div class="tb-head">
-      <h2 id="tbTitle"><span>Alle Werkzeuge</span></h2>
-      <a class="tb-about" href="projekt.html">Über das Projekt →</a>
-    </div>
-    <form class="filters" id="filters" aria-label="Werkzeuge filtern"></form>
-    <div class="f-foot">
-      <div class="f-art" role="group" aria-label="Art der Werkzeuge">
-        <button class="chip" type="button" data-art="" aria-pressed="true">Alle</button>
-        <button class="chip" type="button" data-art="digital" aria-pressed="false">Digital</button>
-        <button class="chip" type="button" data-art="analog" aria-pressed="false">Analog</button>
-      </div>
-      <span><span id="fCount" aria-live="polite"></span> <button class="f-reset" type="button" id="fReset" hidden>Filter zurücksetzen</button></span>
-    </div>
-    <div id="cards"></div>
-  </section>
   <dialog class="pop" id="pop" aria-labelledby="popTitle"><div class="pop-in" id="popIn"></div></dialog>
 
   <section class="store" id="storeBox" aria-labelledby="storeTitle">
@@ -247,6 +237,31 @@ footer .r{text-align:right}
   <img class="logos" src="img/logos.png" alt="Berliner Hochschule für Technik und Netzwerk Großbeerenstraße" width="825" height="153">
   <span class="r">Es werden keine Namen abgefragt.<br>Bitte keine vertraulichen Inhalte eingeben.</span>
 </footer>
+<script src="lib/tools.js"></script>
+<script>
+// Alle Werkzeuge im Kasten: die drei mit Bild stehen im HTML, die übrigen werden als Etiketten ergänzt.
+(function(){
+  const T=window.TOOLBOX,nav=document.getElementById("tools");
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  T.meeting={id:"meeting",art:"digital",name:"Meeting planen",color:"rosa",href:"meeting.html",soon:true,
+    kurz:"Ein Tool für das ganze Meeting, das Agendafindung, Begriffssammlung und Stimmungsampel verbindet. Kommt bald."};
+  const extra=[T.meeting,...T.tools.filter(t=>t.art==="analog")];
+  // Plätze links und rechts neben dem Kasten (Einheiten der Zeichenfläche, 1280 breit), Mitte des Kastens bei 50/44
+  const slots=[[18,22,-5],[16,30,3],[18,38,-3],[16,46,4],[82,22,4],[84,30,-3],[82,38,5],[84,46,-4]];
+  extra.forEach((t,i)=>{
+    const [x,y,r]=slots[i],left=x<50,cx=left?x-9:x+9;
+    const a=document.createElement("a");
+    a.className="tool c-"+t.color;a.dataset.id=t.id;a.href=t.href||"#"+t.id;a.tabIndex=-1;a.style.setProperty("--i",3+i);
+    a.title=t.kurz;a.setAttribute("aria-label",t.name+": "+t.kurz);
+    a.innerHTML=`<span class="label tl${t.soon?" soon":""}" style="${left?"right:"+(100-x)+"cqw":"left:"+x+"cqw"};top:${y}cqw;--r:${r}deg;--fx:${(50-cx).toFixed(1)}cqw;--fy:${(44-y).toFixed(1)}cqw"><span class="in"><b>${esc(t.name)}</b></span></span>`;
+    nav.appendChild(a);
+  });
+  // Liste für schmale Bildschirme
+  const col={lila:"var(--lila)",blau:"var(--blau)",gruen:"var(--gruen)",orange:"var(--orange)",rosa:"var(--rosa)"};
+  document.getElementById("list").innerHTML=[...T.tools.filter(t=>t.art==="digital"),T.meeting,...T.tools.filter(t=>t.art==="analog")]
+    .map(t=>`<a href="${t.href||"#"+t.id}" data-id="${t.id}" style="--c:${col[t.color]}">${esc(t.name)} <span aria-hidden="true">→</span></a>`).join("");
+})();
+</script>
 <script>
 // Plakat auf den freien Platz skalieren. Schmale Bildschirme: nach Breite skalieren und scrollen.
 (function(){
@@ -276,52 +291,46 @@ footer .r{text-align:right}
   box.addEventListener("click",e=>{if(!P.classList.contains("is-open")){set(true);if(e.detail===0)setTimeout(()=>links[0].focus({preventScroll:true}),900);}else{set(false);}});
   document.getElementById("close").addEventListener("click",()=>{set(false);box.focus();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P.classList.contains("is-open")){set(false);box.focus();}});
-  if(new URLSearchParams(location.search).get("local")==="1")for(const a of document.querySelectorAll(".tool,.list a"))a.href+="?local=1";
+  if(new URLSearchParams(location.search).get("local")==="1"){}
   set(ss.get(),true);
+  window.kasten={open:()=>{if(!P.classList.contains("is-open"))set(true);}};
 })();
 </script>
-<script src="lib/tools.js"></script>
 <script>
-// Alle Werkzeuge: Filter, Karten und Pop-up mit Steckbrief
+// Filter, Pop-up mit Steckbrief
 (function(){
   const T=window.TOOLBOX,$=id=>document.getElementById(id);
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const MEETING={id:"meeting",art:"digital",name:"Meeting planen",color:"rosa",href:"meeting.html",soon:true,
-    kurz:"Ein Tool für das ganze Meeting, das Agendafindung, Begriffssammlung und Stimmungsampel verbindet. Kommt bald."};
+  const all=[...T.tools,T.meeting],byId=id=>all.find(t=>t.id===id);
   const sel={},state={art:""};
-  // Filter aufbauen
+  // Filterfeld auf- und zuklappen
+  const btn=$("fBtn"),panel=$("fPanel");
+  function showPanel(v){panel.hidden=!v;btn.setAttribute("aria-expanded",String(v));}
+  btn.onclick=e=>{e.stopPropagation();showPanel(panel.hidden);};
+  document.addEventListener("click",e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn)showPanel(false);});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){showPanel(false);btn.focus();e.stopImmediatePropagation();}},true);
   const F=$("filters");
   for(const f of T.filters){
     const l=document.createElement("label");l.innerHTML=`${esc(f.label)}<select data-k="${f.key}"><option value="">Alle</option>${f.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
     F.appendChild(l);
   }
-  F.addEventListener("change",e=>{const s=e.target;sel[s.dataset.k]=s.value;s.classList.toggle("on",!!s.value);render();});
-  document.querySelectorAll(".f-art .chip").forEach(b=>b.onclick=()=>{state.art=b.dataset.art;document.querySelectorAll(".f-art .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();});
-  $("fReset").onclick=()=>{for(const k in sel)sel[k]="";F.querySelectorAll("select").forEach(s=>{s.value="";s.classList.remove("on");});render();};
+  F.addEventListener("change",e=>{const s=e.target;sel[s.dataset.k]=s.value;s.classList.toggle("on",!!s.value);apply();});
+  document.querySelectorAll(".f-art .chip").forEach(b=>b.onclick=()=>{state.art=b.dataset.art;document.querySelectorAll(".f-art .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));apply();});
+  $("fReset").onclick=()=>{for(const k in sel)sel[k]="";F.querySelectorAll("select").forEach(s=>{s.value="";s.classList.remove("on");});apply();};
   const active=()=>Object.entries(sel).filter(([k,v])=>v);
-  const match=t=>active().every(([k,v])=>(t.tags&&t.tags[k]||[]).includes(v));
-  function card(t){
-    const g=t.tags||{},meta=[(g.phase||[]).join(", "),g.groesse?"Gruppe "+g.groesse.map(x=>x[0]).join("/"):"",(g.dauer||[]).join(", ")].filter(Boolean);
-    return `<button type="button" class="card c-${t.color}${t.soon?" soon":""}" data-id="${t.id}">
-      <span class="ct">${esc(t.name)}</span><span class="ca">${t.soon?"Digital · in Arbeit":t.art==="digital"?"Digital":"Analog"}</span>
-      <span class="cd">${esc(t.kurz)}</span>${meta.length?`<span class="cm">${meta.map(m=>`<span>${esc(m)}</span>`).join("")}</span>`:""}</button>`;
-  }
-  function render(){
-    const list=T.tools.filter(t=>(!state.art||t.art===state.art)&&match(t));
-    const n=active().length,dig=list.filter(t=>t.art==="digital"),ana=list.filter(t=>t.art==="analog");
-    const showMeeting=!n&&state.art!=="analog";
-    let h="";
-    if(dig.length||showMeeting)h+=`<h3 class="grid-title">Digitale Werkzeuge</h3><div class="cards">${dig.map(card).join("")}${showMeeting?card(MEETING):""}</div>`;
-    if(ana.length)h+=`<h3 class="grid-title">Analoge Werkzeuge</h3><div class="cards">${ana.map(card).join("")}</div>`;
-    if(!list.length)h=`<p class="empty">Kein Werkzeug passt zu allen gewählten Filtern. Lass einen Filter weg oder setze die Filter zurück.</p>`;
-    $("cards").innerHTML=h;
-    $("fCount").textContent=list.length===1?"1 Werkzeug":list.length+" Werkzeuge";
-    $("fReset").hidden=!n;
+  const match=t=>(!state.art||t.art===state.art)&&(t.soon?!active().length:active().every(([k,v])=>(t.tags&&t.tags[k]||[]).includes(v)));
+  function apply(){
+    let n=0;
+    for(const t of all){const ok=match(t);if(ok&&!t.soon)n++;document.querySelectorAll(`[data-id="${t.id}"]`).forEach(el=>{el.classList.toggle("off",!ok);if(el.classList.contains("tool"))el.tabIndex=ok&&document.getElementById("poster").classList.contains("is-open")?0:-1;});}
+    const k=active().length+(state.art?1:0);
+    $("fCount").textContent=n===0?"Kein Werkzeug passt, lass einen Filter weg.":n===1?"1 Werkzeug passt":n+" Werkzeuge passen";
+    $("fReset").hidden=!active().length;$("fN").hidden=!k;$("fN").textContent=k;
+    if(k&&window.kasten)window.kasten.open();
   }
   // Pop-up
   const pop=$("pop");
   function open(id){
-    const t=id==="meeting"?MEETING:T.tools.find(x=>x.id===id);if(!t)return;
+    const t=byId(id);if(!t)return;
     const sb=t.steckbrief;
     const rows=sb?T.fields.map(([k,l],i)=>`<tr class="${i<6?"k":""}"><th scope="row">${esc(l)}</th>${sb[k]?`<td>${esc(sb[k])}</td>`:`<td class="na">folgt</td>`}</tr>`).join(""):"";
     const local=new URLSearchParams(location.search).get("local")==="1"?"?local=1":"";
@@ -339,9 +348,9 @@ footer .r{text-align:right}
   }
   pop.addEventListener("close",()=>history.replaceState(null,"",location.pathname+location.search));
   pop.addEventListener("click",e=>{if(e.target===pop)pop.close();});
-  $("cards").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id);});
-  render();
-  const h=location.hash.slice(1);if(h&&(h==="meeting"||T.tools.some(t=>t.id===h)))open(h);
+  document.addEventListener("click",e=>{const a=e.target.closest(".tool[data-id],.list a[data-id]");if(!a)return;e.preventDefault();open(a.dataset.id);});
+  apply();
+  const h=location.hash.slice(1);if(h&&byId(h)){window.kasten&&window.kasten.open();open(h);}
 })();
 </script>
 <style>.no-anim *{transition:none!important}</style>
