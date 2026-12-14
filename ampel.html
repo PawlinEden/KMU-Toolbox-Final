@@ -503,7 +503,7 @@ body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
       <div><h2>Stimmungsampel</h2><p class="muted">Alle zeigen am Handy anonym, wie es ihnen mit dem Thema geht. Am Beamer erscheint nur die Ampel.</p><button class="btn" id="vOnBig" type="button">Stimmungsampel einschalten</button></div>
     </div>
     <div class="amp-stage" id="vetoSide" hidden aria-label="Stimmungsampel">
-      <div class="ampel" id="ampel" data-l="g" role="img" aria-label="Ampel grün"><i class="lr"></i><i class="ly"></i><i class="lg"></i><b class="amark" aria-hidden="true"></b><b class="ampel-x" aria-hidden="true"></b></div>
+      <div class="ampel" id="ampel" data-l="g" role="img" aria-label="Ampel grün"><i class="lr"></i><i class="ly"></i><i class="lg"></i><b class="ampel-x" aria-hidden="true"></b></div>
       <div class="amp-info">
         <div class="ampel-text" id="ampelText">Weiter so</div>
         <div class="scale big" aria-hidden="true"><div class="scale-bar"></div><div class="scale-mark" id="vMark"></div></div>
@@ -631,10 +631,15 @@ function joinUrl(code,b){const u=new URL(location.href);u.search="";u.hash="";u.
 
 /* ================== Beamer ================== */
 function startHost(){
-  let V=store.get("tm:veto")||{};
+  // eingebettet (Meeting planen) eigener Speicher, damit sie nicht mit einem offenen Ampel-Tab denselben Code teilt
+  const SKEY=params.get("embed")==="1"?"tm:veto:embed":"tm:veto";
+  let V=store.get(SKEY)||{};
   V={on:!!V.on,code:V.code||null,broker:V.broker|0,people:Math.max(0,V.people|0),veto:V.joker&&V.veto||null,jokers:V.jokers||{},joker:!!V.joker,round:V.round|0||1,votes:{}};
   let conn=null,pubTimer=null;
-  const save=()=>store.set("tm:veto",{...V,votes:{}});
+  const save=()=>{if(!passive)store.set(SKEY,{...V,votes:{}});};
+  // Nur ein Beamer-Fenster pro Code sendet: das zuletzt geöffnete übernimmt, ältere verstummen
+  let passive=false,hb=null;const hostId=rid(8);
+  function claim(){try{hb&&hb.close();hb=new BroadcastChannel("tm-host:"+V.code);hb.onmessage=e=>{if(e.data&&e.data.id!==hostId){passive=true;try{conn&&conn.end();}catch(x){}conn=null;const n=document.getElementById("vStatus");if(n)setStatus("vStatus","err","in einem anderen Fenster aktiv");}};hb.postMessage({id:hostId});}catch(e){}}
   function alive(){const now=Date.now(),out=[];for(const[pid,v]of Object.entries(V.votes))if(now-v.ts<ALIVE)out.push(v);return out;}
   // Wer nichts aktiv wählt, zählt als grün. Jede Person i trägt z_i = y_i / x bei (x = Personen im Meeting, y = 0 grün, 0,5 gelb, 1 rot).
   // Die Summe der z ist der Wert auf der Skala. Ampel: ab 0,33 gelb, ab 0,66 rot (in beide Richtungen).
@@ -649,7 +654,7 @@ function startHost(){
     if(!V.on)return{v:1,off:true,t:Date.now()};
     const T=TM.T;return{v:1,round:V.round,veto:!!V.veto,joker:V.joker,level:level(),pos:Math.round(scalePos()*1000)/1000,total:counts().total,timer:{duration:T.duration,remaining:T.remaining,endsAt:T.endsAt},t:Date.now()};
   }
-  function publish(){if(conn)conn.pub("state",publicState(),true);}
+  function publish(){if(conn&&!passive)conn.pub("state",publicState(),true);}
   function changed(){save();render();clearTimeout(pubTimer);pubTimer=setTimeout(publish,80);}
   function handleIn(m){
     if(!V.on||!m||typeof m!=="object"||typeof m.pid!=="string"||!/^[A-Z0-9]{1,24}$/.test(m.pid))return;
@@ -666,7 +671,7 @@ function startHost(){
     const u=new URL(location.href);$("vUrl").textContent=u.host+u.pathname;
   }
   function turnOn(){
-    if(!V.code)V.code=rid(5);V.on=true;save();showJoin();
+    if(!V.code)V.code=rid(5);V.on=true;save();showJoin();claim();
     if(!conn){
       conn=connect(V.code,V.broker,(sub,m)=>{if(sub==="in")handleIn(m);},st=>{setStatus("vStatus",st,st==="on"?"live verbunden":st==="err"?"Verbindung unterbrochen, versuche erneut":"verbinde…");if(st==="on")publish();});
       conn.canSwitch=true;conn.onSwitch=i=>{V.broker=i;save();showJoin();};conn.subscribe("in");
@@ -758,6 +763,7 @@ function startPhone(code,brokerIdx){
   conn=connect(code,brokerIdx,(sub,m)=>{
     if(sub!=="state"||!m||typeof m!=="object"||m.v!==1)return;
     if(st&&m.t&&st.t&&m.t<st.t)return;
+    if(st&&!m.off&&!st.off&&typeof m.round==="number"&&m.round<st.round)return;
     const roundChanged=!st||st.round!==m.round;st=m;if(optPos!=null&&Math.abs((+m.pos||0)-optPos)<0.02)optPos=null;render();if(roundChanged)beat();
   },s=>{connected=s==="on";setStatus("vpStatus",s,connected?"live":s==="err"?"offline":"verbinde…");if(connected){send({t:"hello"});beat();}});
   conn.subscribe("state");
