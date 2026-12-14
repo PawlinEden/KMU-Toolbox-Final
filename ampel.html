@@ -453,6 +453,7 @@ body.embed .vetobox h2{font-size:1.3rem}
 body.full .amp-stage .ampel{height:clamp(300px,70vh,760px)}
 body.embed .amp-stage .ampel{height:clamp(190px,40vh,380px)}
 body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
+@media (min-width:821px){body:not(.embed) .amp-stage .ampel{order:2}}
 </style>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
 </head>
