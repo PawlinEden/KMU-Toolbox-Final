@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF · KMU-Toolbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://use.typekit.net/tjh6ilw.css">
+<style>
+:root{--creme:#F2ECE1;--orange:#DE5A27;--rosa:#E66FA8;--ink:#2B211C;--head:"brevia","Brevia","Nunito",system-ui,sans-serif;--body:"Open Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--creme);color:var(--ink);font-family:var(--body)}
+body{display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:12px max(12px,3vw);background:var(--creme);border-bottom:3px solid var(--orange)}
+h1{margin:0;font-family:var(--head);font-weight:900;font-size:clamp(1.2rem,2.6vw,1.8rem);background:var(--orange);color:#fff;padding:.15em .6em .22em;transform:rotate(-2deg)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.4em;font:inherit;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:4px;padding:.55em 1.1em;cursor:pointer;min-height:44px}
+.btn:hover{background:#fff}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.primary:hover{background:#B8441A;border-color:#B8441A}
+.view{flex:1;width:100%;border:0;background:#fff}
+.err{padding:40px max(16px,5vw)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">PDF</h1>
+  <div class="acts">
+    <button class="btn primary" type="button" id="print">Drucken</button>
+    <a class="btn" id="dl" download>Herunterladen</a>
+    <a class="btn" href="./">⌂ Zur Toolbox</a>
+  </div>
+</header>
+<iframe class="view" id="view" title="PDF"></iframe>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search),f=q.get("f")||"",t=(q.get("t")||"PDF").slice(0,80);
+  // nur PDFs aus dem Ordner pdf/ dieser Seite
+  if(!/^pdf\/[\w.-]+\.pdf$/.test(f)){document.querySelector(".view").outerHTML='<p class="err">Dieses PDF wurde nicht gefunden. <a href="./">Zurück zur Toolbox</a></p>';document.querySelector(".acts").hidden=true;return;}
+  document.getElementById("title").textContent=t;document.title=t+" · KMU-Toolbox";
+  const v=document.getElementById("view");v.src=f;v.title=t;
+  const dl=document.getElementById("dl");dl.href=f;dl.setAttribute("download",f.split("/").pop());
+  document.getElementById("print").onclick=()=>{
+    // eigener unsichtbarer Rahmen nur fürs Drucken, damit der Druckdialog das PDF bekommt
+    let p=document.getElementById("pf");if(p)p.remove();
+    p=document.createElement("iframe");p.id="pf";p.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+    p.onload=()=>setTimeout(()=>{try{p.contentWindow.focus();p.contentWindow.print();}catch(e){try{v.contentWindow.print();}catch(e2){window.print();}}},300);
+    p.src=f;document.body.appendChild(p);
+  };
+})();
+</script>
+</body>
+</html>
