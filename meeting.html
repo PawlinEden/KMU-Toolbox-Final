@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meeting planen · KMU-Toolbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://use.typekit.net/tjh6ilw.css">
+<style>
+:root{--creme:#F2ECE1;--orange:#DE5A27;--rosa:#E66FA8;--ink:#2B211C;--ink-2:#6B5A50;--white:#fff;
+  --head:"brevia","Brevia","Nunito","Arial Rounded MT Bold",system-ui,sans-serif;--body:"Open Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--creme);color:var(--ink);font-family:var(--body)}
+body{min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:clamp(20px,3vw,36px) max(16px,5vw) 18px}
+.bars{display:flex;flex-direction:column;align-items:flex-start;gap:4px;transform:rotate(-4deg);margin-left:calc(-1 * max(16px,5vw))}
+.bar{font-family:var(--head);font-weight:900;color:#fff;background:var(--orange);font-size:clamp(1.8rem,4.4vw,3.2rem);line-height:1.1;padding:.14em .5em .2em max(16px,5vw)}
+.bar.rosa{background:var(--rosa);font-size:clamp(1rem,2vw,1.4rem)}
+.home{font-weight:700;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:.55em 1em}
+.home:hover{background:#fff}
+main{flex:1;padding:0 max(16px,5vw) 32px}
+footer{background:var(--rosa);color:#fff;padding:14px max(16px,5vw);font-size:.85rem}
+footer a{color:#fff}
+.soon{max-width:720px;background:#fff;padding:28px clamp(18px,4vw,40px);border-radius:6px;margin-top:20px}
+.soon h2{font-family:var(--head);font-weight:900;font-size:1.6rem;margin:0 0 10px}
+.soon p{line-height:1.55}
+.links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-block;font-weight:700;text-decoration:none;color:#fff;background:var(--orange);padding:.6em 1.1em;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bars"><span class="bar">Meeting planen</span><span class="bar rosa">Kommt bald</span></div>
+  <a class="home" href="./">⌂ Zur Toolbox</a>
+</header>
+<main>
+  <section class="soon">
+    <h2>Ein Tool für das ganze Meeting</h2>
+    <p>Hier entsteht ein Werkzeug, das die digitalen Tools miteinander verbindet: Agendafindung, Begriffssammlung und Stimmungsampel greifen ineinander, vom Festlegen der Agenda bis zum Abschluss.</p>
+    <p>Bis dahin lassen sich die Werkzeuge einzeln nutzen:</p>
+    <ul class="links">
+      <li><a href="agenda.html">Agendafindung</a></li>
+      <li><a href="begriffe.html">Begriffssammlung</a></li>
+      <li><a href="ampel.html">Stimmungsampel</a></li>
+    </ul>
+  </section>
+</main>
+<footer>Projektmodul III · Netzwerk Großbeerenstraße</footer>
+</body>
+</html>

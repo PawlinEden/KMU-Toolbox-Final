@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Steckbrief</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://use.typekit.net/tjh6ilw.css">
+<style>
+@page{size:A4;margin:0}
+:root{--creme:#F2ECE1;--orange:#DE5A27;--rosa:#E66FA8;--ink:#2B211C;--ink-2:#6B5A50;
+  --head:"brevia","Brevia","Nunito",sans-serif;--body:"Open Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--creme);color:var(--ink);font-family:var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;min-height:297mm;padding:16mm 16mm 26mm;position:relative}
+.bars{display:flex;flex-direction:column;align-items:flex-start;gap:3px;transform:rotate(-4deg);margin:6mm 0 10mm -16mm}
+.bar{font-family:var(--head);font-weight:900;color:#fff;background:var(--orange);font-size:30pt;line-height:1.1;padding:.12em .5em .18em 16mm}
+.bar.rosa{background:var(--rosa);font-size:12pt;padding:.3em .8em .34em 16mm}
+p{font-size:10pt;line-height:1.5;margin:0 0 3mm}
+table{width:100%;border-collapse:collapse;margin-top:5mm;background:#fff;font-size:9pt}
+th,td{text-align:left;vertical-align:top;padding:2.2mm 3mm;border-bottom:.3mm solid #eee5d8}
+th{width:32%;background:#fbe3ee;font-weight:400}
+tr.k th{font-weight:800}
+td.na{color:#9a8b80;font-style:italic}
+footer{position:absolute;left:0;right:0;bottom:0;background:var(--rosa);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:4mm 16mm;font-size:8pt}
+footer img{height:9mm}
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script src="../lib/tools.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get("id"),T=window.TOOLBOX,t=T.tools.find(x=>x.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.title=t.name+" · Steckbrief";
+document.getElementById("page").innerHTML=`<div class="bars"><span class="bar">${esc(t.name)}</span><span class="bar rosa">${t.art==="analog"?"Analoges":"Digitales"} Werkzeug · KMU-Toolbox</span></div>
+${t.text.map(p=>`<p>${esc(p)}</p>`).join("")}
+<table>${T.fields.map(([k,l],i)=>`<tr class="${i<6?"k":""}"><th>${esc(l)}</th>${t.steckbrief[k]?`<td>${esc(t.steckbrief[k])}</td>`:`<td class="na">folgt</td>`}</tr>`).join("")}</table>
+<footer><span>Projektmodul III · BHT Berlin × Netzwerk Großbeerenstraße</span><img src="../img/logos.png" alt=""></footer>`;
+</script>
+</body>
+</html>
