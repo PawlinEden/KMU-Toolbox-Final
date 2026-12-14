@@ -146,11 +146,25 @@ body.full .h-bar:hover{opacity:1}
 @media print{.h-bar,.join,.top{display:none!important}body{background:#fff}.ag{border-bottom:1px solid #ccc}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style>
+/* Wahl: Agenda vorher rumschicken oder direkt vor Ort festlegen */
+.modes{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
+.mode{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--white);border:3px solid transparent;padding:12px 18px;min-width:min(100%,280px);flex:1;max-width:420px}
+.mode b{font-family:var(--head);font-weight:900;font-size:1.25rem}
+.mode span{font-size:.9rem;color:var(--ink-2)}
+.mode.on{border-color:var(--orange)}
+.mode:not(.on):hover{border-color:#d8cfc2}
+</style>
 </head>
 <body>
 <section id="start" hidden>
   <div><div class="bars hero"><span class="bar">Agendafindung</span><span class="bar rosa">Vorwoche und Treffen</span></div></div>
   <div class="wrap">
+    <div class="modes" role="group" aria-label="Art der Agendafindung">
+      <a class="mode on" aria-current="page" href="agenda.html"><b>Vorher rumschicken</b><span>In der Vorwoche Fragen sammeln, im Meeting priorisieren</span></a>
+      <a class="mode " href="agenda-vorort.html"><b>Direkt vor Ort festlegen</b><span>Alle schreiben im Meeting eine Frage, dann gemeinsam priorisieren</span></a>
+    </div>
+    <script>document.querySelectorAll(".mode").forEach(a=>a.href+=location.search.includes("local=1")?"?local=1":"");</script>
     <p class="intro">In der Woche vor der Sitzung tragen alle über einen Link ihre Agendapunkte als Frage ein und erklären in einem Kommentar, was gemeint ist. Beim Treffen ranken alle die Fragen am Handy, am Beamer wächst die Wortwolke mit den Punkten, daraus entsteht die Agenda.</p>
     <div class="choices">
       <div class="card">

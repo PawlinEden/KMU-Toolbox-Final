@@ -104,6 +104,10 @@ html,body{overflow-x:clip}
 .topic-box{border:3px dashed var(--tc);border-radius:22px;padding:.6rem .8rem .8rem;margin:.6rem 0}
 .topic-name{font-family:var(--head);font-weight:900;color:var(--tc);margin-bottom:.3rem}
 .topics-layer{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.tname{position:absolute;z-index:4;transform:translate(-50%,0) rotate(-3deg);background:var(--tc);color:#fff;border:0;font-family:var(--head);font-weight:900;font-size:clamp(14px,1.5vw,22px);padding:.2em .7em .26em;cursor:text;white-space:nowrap;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1)}
+.tname.unnamed{background:#fff;color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc);font-size:clamp(12px,1.1vw,16px);opacity:.85}
+.tname:hover,.tname:focus-visible{opacity:1}
+.tname-in{font:inherit;color:var(--ink);border:0;background:#fff;padding:.1em .3em;width:14em;outline:2px solid var(--ink)}
 .topics-layer path,.topics-layer circle{transition:d .7s cubic-bezier(.2,.8,.2,1),r .5s,stroke-width .2s,opacity .2s;opacity:.9}
 .topics-layer .newtopic{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .topics-layer .hot{stroke-width:7;opacity:1}
@@ -616,7 +620,7 @@ function startHost(code){
   function publicState(){
     // Bei verborgener Wolke werden keine Begriffe im Rundenzustand veröffentlicht.
     return {v:1,round:S.round,question:S.question,visible:S.visible,perPerson:S.perPerson,
-      words:S.visible?visibleWords().map(w=>({key:w.key,label:w.label,n:w.n,t:topicIndex(w)})):[],total:total(),
+      words:S.visible?visibleWords().map(w=>({key:w.key,label:w.label,n:w.n,t:topicIndex(w)})):[],topicNames:S.topics.map(t=>t.name||""),total:total(),
       used:S.used,receipts:S.receipts,people:Object.keys(S.people).length,timer:S.showTimer?S.timer:null,t:Date.now()};
   }
   function publish(){if(conn)conn.pub("state",publicState(),true);}
@@ -652,6 +656,16 @@ function startHost(code){
      Begriff auf den kleinen gestrichelten Kreis ziehen: neues Thema. Auf ein Thema ziehen: dazu. Auf einen Begriff: zusammenführen.
      Zurück in die Mitte ziehen: aus dem Thema lösen. */
   const cloudEl=$("hCloud"),nodes=new Map(),ctx=document.createElement("canvas").getContext("2d");
+  const nameEls=new Map();
+  function renameTopic(id,L){
+    const t=S.topics.find(x=>x.id===id);if(!t||L.querySelector("input"))return;
+    const inp=el("input",{class:"tname-in",maxlength:"40",placeholder:"Name des Themas","aria-label":"Name des Themenbereichs"});inp.value=t.name||"";
+    L.replaceChildren(inp);L.classList.remove("unnamed");inp.focus();inp.select();
+    let done=false;const fin=save=>{if(done)return;done=true;if(save){t.name=clean(inp.value,40);}L.textContent=t.name||"Thema benennen";L.classList.toggle("unnamed",!t.name);if(save)changed();};
+    inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true);}if(e.key==="Escape"){e.preventDefault();fin(false);}});
+    inp.addEventListener("click",e=>e.stopPropagation());
+    inp.addEventListener("blur",()=>fin(true));
+  }
   const TOPIC_COLORS=["#B488BC","#88C1D8","#DE5A27","#E66FA8","#7FA14F","#E98661"];
   const svgNS="http://www.w3.org/2000/svg";
   const layer=document.createElementNS(svgNS,"svg");layer.setAttribute("class","topics-layer");cloudEl.append(layer);
@@ -811,8 +825,14 @@ function startHost(code){
     S.topics.forEach((t,i)=>{const P=shapes[i],color=TOPIC_COLORS[i%TOPIC_COLORS.length],r=bbox(P);
       zones.push({type:"topic",id:t.id,r,P,c:polyCentroid(P)});live.add(t.id);
       const e=shapeEl(t.id,()=>{const p=document.createElementNS(svgNS,"path");p.setAttribute("fill","none");p.setAttribute("stroke-width","4");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-dasharray","12 12");p.dataset.id=t.id;return p;});
-      const d=pathOf(P);e.setAttribute("d",d);e.style.d=`path("${d}")`;e.setAttribute("stroke",color);});
+      const d=pathOf(P);e.setAttribute("d",d);e.style.d=`path("${d}")`;e.setAttribute("stroke",color);
+      // Name des Themenbereichs: anklicken und eintippen
+      let L=nameEls.get(t.id);
+      if(!L){L=el("button",{class:"tname",type:"button"});L.dataset.id=t.id;L.addEventListener("pointerdown",ev=>ev.stopPropagation());L.onclick=()=>renameTopic(t.id,L);nameEls.set(t.id,L);cloudEl.append(L);}
+      if(!L.querySelector("input")){L.textContent=t.name||"Thema benennen";L.classList.toggle("unnamed",!t.name);}
+      L.style.setProperty("--tc",color);L.style.left=(r.x+r.w/2)+"px";L.style.top=Math.max(18,r.y+10)+"px";});
     for(const[id,e]of shapeEls)if(!live.has(id)){e.remove();shapeEls.delete(id);}
+    for(const[id,L]of nameEls)if(!live.has(id)){L.remove();nameEls.delete(id);}
     const keep=new Set();
     words.forEach((w,i)=>{
       const p=placedAll.get(w.key);if(!p)return;keep.add(w.key);
@@ -1044,7 +1064,7 @@ function startPhone(code,brokerIdx){
       const TC=["#B488BC","#88C1D8","#DE5A27","#E66FA8","#7FA14F","#E98661"],groups=new Map();for(const w of words){const t=Number.isInteger(w.t)?w.t:-1;if(!groups.has(t))groups.set(t,[]);groups.get(t).push(w);}
       const order=[...groups.keys()].filter(t=>t>=0).sort((a,b)=>a-b);
       if(words.length)kids.push(el("div",{class:"label",text:`Gemeinsame Begriffe · ${words.length}`}));
-      order.forEach((t,i)=>kids.push(el("div",{class:"topic-box",style:`--tc:${TC[t%TC.length]}`},el("div",{class:"topic-name",text:"Thema "+(i+1)}),el("div",{class:"shared-list"},...groups.get(t).map(item)))));
+      order.forEach((t,i)=>kids.push(el("div",{class:"topic-box",style:`--tc:${TC[t%TC.length]}`},el("div",{class:"topic-name",text:(st.topicNames&&st.topicNames[t])||"Thema "+(i+1)}),el("div",{class:"shared-list"},...groups.get(t).map(item)))));
       if(groups.has(-1))kids.push(el("div",{class:"shared-list"},...groups.get(-1).map(item)));}
     else kids.push(el("p",{class:"muted",text:"Die Moderation hat die Wortwolke gerade verborgen."}));
     body.replaceChildren(...kids);if(hadFocus)$("pWord")?.focus({preventScroll:true});
