@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KMU-Meeting-Tools</title>
-<meta name="description" content="Werkzeugkasten für KMU Meetings: Agendafindung, Begriffssammlung und Timer.">
+<title>KMU-Toolbox · Netzwerk Großbeerenstraße</title>
+<meta name="description" content="Toolbox für KMU-Meetings: analoge und digitale Werkzeuge, filterbar nach Phase, Gruppengröße, Dauer, Ziel und Setting.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Open+Sans:wght@400;600;700;800&display=swap">
@@ -99,6 +99,59 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
   .hint{font-size:3.6cqw;top:50.2cqw}
 }
 
+/* ---------- Alle Werkzeuge: Filter, Karten, Pop-up ---------- */
+/* Seite scrollt jetzt: Plakat füllt das erste Fenster, darunter alle Werkzeuge */
+html,body{height:auto}
+html{scroll-behavior:smooth}
+main{flex:none;display:block}
+.poster{flex:none!important;height:calc(100svh - 64px);min-height:420px}
+.to-tools{display:flex;justify-content:center;padding:0 0 18px;height:64px;align-items:flex-start}
+.to-tools a{font-weight:700;color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:.45em 1.1em;background:transparent}
+.to-tools a:hover{background:var(--white)}
+@media (max-width:700px){.poster{height:auto;min-height:0}.to-tools{height:auto;padding-top:12px}}
+.tb{padding:clamp(24px,4vw,56px) max(16px,6vw) clamp(24px,4vw,48px);border-top:3px solid var(--orange)}
+.tb-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:18px}
+.tb h2{margin:0;font-family:var(--head);font-weight:900;font-size:clamp(1.6rem,3vw,2.6rem);line-height:1}
+.tb h2 span{display:inline-block;background:var(--orange);color:var(--white);padding:.12em .5em .18em;transform:rotate(-2deg);margin-left:-.3em}
+.tb-about{font-weight:700;color:var(--orange);text-decoration:none;border-bottom:2px solid currentColor}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;background:var(--white);border-radius:6px;padding:14px 16px;box-shadow:0 1px 0 #2b211c14}
+.filters label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.86rem}
+.filters select{font:inherit;font-weight:400;font-size:.95rem;padding:.5em .6em;border:2px solid #d8cfc2;border-radius:4px;background:var(--white);color:var(--ink);min-height:42px}
+.filters select.on{border-color:var(--orange);background:#fff4ee}
+.f-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:12px 2px 20px;color:var(--ink-2)}
+.f-art{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:.35em .9em;font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.f-reset{border:0;background:none;color:var(--orange);font-weight:700;cursor:pointer;text-decoration:underline}
+.grid-title{font-family:var(--head);font-weight:900;font-size:1.3rem;margin:26px 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--white);border:0;border-radius:6px;padding:0 0 16px;cursor:pointer;overflow:hidden;box-shadow:0 1px 0 #2b211c14;transition:transform .2s,box-shadow .2s;font:inherit;color:inherit}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 20px #2b211c24}
+.card .ct{display:block;margin:18px 0 12px -8px;padding:.3em 1em .36em 1.1em;width:max-content;max-width:calc(100% + 8px);background:var(--c);color:var(--tc,#fff);font-family:var(--head);font-weight:900;font-size:1.3rem;transform:rotate(-4deg);transform-origin:0 100%}
+.card .ca{margin:0 16px 6px;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.card .cd{margin:0 16px 12px;line-height:1.45}
+.card .cm{margin:auto 16px 0;display:flex;flex-wrap:wrap;gap:6px}
+.card .cm span{font-size:.78rem;background:var(--creme);border-radius:999px;padding:.2em .7em}
+.card.soon{cursor:pointer;background:repeating-linear-gradient(-45deg,#fff,#fff 12px,#faf6f0 12px,#faf6f0 24px)}
+.empty{padding:20px;background:var(--white);border-radius:6px}
+.c-lila{--c:var(--lila)} .c-blau{--c:var(--blau)} .c-gruen{--c:var(--gruen);--tc:var(--ink)} .c-orange{--c:var(--orange)} .c-rosa{--c:var(--rosa)}
+dialog.pop{border:0;border-radius:8px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--creme);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog.pop::backdrop{background:#2b211c99}
+.pop-in{padding:28px clamp(18px,4vw,40px) 28px;overflow:auto;max-height:calc(100dvh - 24px)}
+.pop .x{position:sticky;top:0;float:right;margin:-10px -14px 0 0;width:44px;height:44px;border-radius:999px;border:0;background:var(--orange);color:#fff;font-size:1.4rem;cursor:pointer;z-index:2}
+.pop .ct{display:inline-block;margin:6px 0 4px -6px;padding:.3em 1em .38em;background:var(--c);color:var(--tc,#fff);font-family:var(--head);font-weight:900;font-size:clamp(1.5rem,3.4vw,2.2rem);transform:rotate(-4deg);transform-origin:0 100%}
+.pop .ca{margin:14px 0 14px;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pop p{line-height:1.55}
+.sb{width:100%;border-collapse:collapse;margin:18px 0 22px;background:var(--white);border-radius:6px;overflow:hidden;font-size:.94rem}
+.sb th,.sb td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid #eee5d8}
+.sb th{width:34%;background:#fbe3ee;font-weight:400}
+.sb tr.k th{font-weight:800}
+.sb td.na{color:#9a8b80;font-style:italic}
+.pop-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.primary:hover{background:#B8441A;border-color:#B8441A}
+@media (max-width:560px){.sb th{width:42%}}
+
 /* Gespeicherte Runden */
 .store{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;padding-block:clamp(10px,1.6vh,24px);padding-left:max(16px,11.484cqw);padding-right:max(16px,11.484cqw)}
 .store h2{font-family:var(--head);font-weight:900;font-size:clamp(1.05rem,1.63vw,1.6rem);margin:0}
@@ -147,9 +200,9 @@ footer .r{text-align:right}
         <span class="pic" style="left:39.359cqw;top:17.320cqw;width:20.961cqw;--fx:0.160cqw;--fy:19.855cqw;"><img src="img/mouth.webp" alt="" draggable="false"></span>
         <span class="label" style="left:44.141cqw;top:29.398cqw;width:24.984cqw;--fx:-6.633cqw;--fy:17.797cqw;"><span class="in"><img src="img/labelBegriffe.webp" alt="" draggable="false"><b>Begriffssammlung</b></span></span>
       </a>
-      <a class="tool t-timer" href="timer.html" style="--i:2" title="Ein großer Countdown für den Beamer, zum Beispiel für Redezeiten, Pausen oder Gruppenarbeit." aria-label="Timer: Ein großer Countdown für den Beamer, zum Beispiel für Redezeiten, Pausen oder Gruppenarbeit." tabindex="-1">
+      <a class="tool t-timer" href="ampel.html" style="--i:2" title="Alle zeigen am Handy anonym Grün, Gelb oder Rot. Dazu ein Timer für jeden Agendapunkt." aria-label="Stimmungsampel: Alle zeigen am Handy anonym Grün, Gelb oder Rot. Dazu ein Timer für jeden Agendapunkt." tabindex="-1">
         <span class="pic" style="left:65.969cqw;top:25.508cqw;width:22.961cqw;--fx:-27.449cqw;--fy:16.129cqw;"><img src="img/clock.webp" alt="" draggable="false"></span>
-        <span class="label" style="left:71.250cqw;top:34.367cqw;width:9.844cqw;--fx:-26.172cqw;--fy:13.375cqw;"><span class="in"><img src="img/labelTimer.webp" alt="" draggable="false"><b>Timer</b></span></span>
+        <span class="label" style="left:63.500cqw;top:34.367cqw;width:24.984cqw;--fx:-26.172cqw;--fy:13.375cqw;"><span class="in"><img src="img/labelAmpel.webp" alt="" draggable="false"><b style="color:var(--ink)">Stimmungsampel</b></span></span>
       </a>
     </nav>
     <button class="close" id="close" type="button">Kasten schließen</button>
@@ -157,8 +210,27 @@ footer .r{text-align:right}
   <nav class="list" aria-label="Werkzeuge als Liste">
     <a href="agenda.html" style="--c:var(--lila)">Agendafindung <span aria-hidden="true">→</span></a>
     <a href="begriffe.html" style="--c:var(--blau)">Begriffssammlung <span aria-hidden="true">→</span></a>
-    <a href="timer.html" style="--c:var(--gruen)">Timer <span aria-hidden="true">→</span></a>
+    <a href="ampel.html" style="--c:var(--gruen)">Stimmungsampel <span aria-hidden="true">→</span></a>
   </nav>
+
+  <div class="to-tools"><a href="#werkzeuge">Alle Werkzeuge filtern ↓</a></div>
+  <section class="tb" id="werkzeuge" aria-labelledby="tbTitle">
+    <div class="tb-head">
+      <h2 id="tbTitle"><span>Alle Werkzeuge</span></h2>
+      <a class="tb-about" href="projekt.html">Über das Projekt →</a>
+    </div>
+    <form class="filters" id="filters" aria-label="Werkzeuge filtern"></form>
+    <div class="f-foot">
+      <div class="f-art" role="group" aria-label="Art der Werkzeuge">
+        <button class="chip" type="button" data-art="" aria-pressed="true">Alle</button>
+        <button class="chip" type="button" data-art="digital" aria-pressed="false">Digital</button>
+        <button class="chip" type="button" data-art="analog" aria-pressed="false">Analog</button>
+      </div>
+      <span><span id="fCount" aria-live="polite"></span> <button class="f-reset" type="button" id="fReset" hidden>Filter zurücksetzen</button></span>
+    </div>
+    <div id="cards"></div>
+  </section>
+  <dialog class="pop" id="pop" aria-labelledby="popTitle"><div class="pop-in" id="popIn"></div></dialog>
 
   <section class="store" id="storeBox" aria-labelledby="storeTitle">
     <div class="txt">
@@ -171,7 +243,7 @@ footer .r{text-align:right}
   </section>
 </main>
 <footer>
-  <span>Projektmodul III · Netzwerk Großbeerenstraße.</span>
+  <span>Projektmodul III · Netzwerk Großbeerenstraße · <a href="projekt.html">Über das Projekt</a></span>
   <img class="logos" src="img/logos.png" alt="Berliner Hochschule für Technik und Netzwerk Großbeerenstraße" width="825" height="153">
   <span class="r">Es werden keine Namen abgefragt.<br>Bitte keine vertraulichen Inhalte eingeben.</span>
 </footer>
@@ -182,7 +254,7 @@ footer .r{text-align:right}
   function fit(){
     const narrow=innerWidth<=700;
     if(narrow){const k=innerWidth/1280;P.style.flex="none";P.style.height=(640*k)+"px";S.style.top="0";S.style.setProperty("--k",k);return;}
-    P.style.flex="";P.style.height="";
+    P.style.flex="";P.style.height="";P.style.minHeight="";
     const k=Math.max(.3,Math.min(P.clientWidth/1280,P.clientHeight/800));S.style.setProperty("--k",k);
     // Überschrift: wächst mit der Fensterbreite, höchstens 30 Prozent der Höhe
     const hw=Math.min(.8,(P.clientHeight*.3)/(P.clientWidth*330/1280));P.style.setProperty("--hw",hw);
@@ -206,6 +278,70 @@ footer .r{text-align:right}
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P.classList.contains("is-open")){set(false);box.focus();}});
   if(new URLSearchParams(location.search).get("local")==="1")for(const a of document.querySelectorAll(".tool,.list a"))a.href+="?local=1";
   set(ss.get(),true);
+})();
+</script>
+<script src="lib/tools.js"></script>
+<script>
+// Alle Werkzeuge: Filter, Karten und Pop-up mit Steckbrief
+(function(){
+  const T=window.TOOLBOX,$=id=>document.getElementById(id);
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const MEETING={id:"meeting",art:"digital",name:"Meeting planen",color:"rosa",href:"meeting.html",soon:true,
+    kurz:"Ein Tool für das ganze Meeting, das Agendafindung, Begriffssammlung und Stimmungsampel verbindet. Kommt bald."};
+  const sel={},state={art:""};
+  // Filter aufbauen
+  const F=$("filters");
+  for(const f of T.filters){
+    const l=document.createElement("label");l.innerHTML=`${esc(f.label)}<select data-k="${f.key}"><option value="">Alle</option>${f.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+    F.appendChild(l);
+  }
+  F.addEventListener("change",e=>{const s=e.target;sel[s.dataset.k]=s.value;s.classList.toggle("on",!!s.value);render();});
+  document.querySelectorAll(".f-art .chip").forEach(b=>b.onclick=()=>{state.art=b.dataset.art;document.querySelectorAll(".f-art .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();});
+  $("fReset").onclick=()=>{for(const k in sel)sel[k]="";F.querySelectorAll("select").forEach(s=>{s.value="";s.classList.remove("on");});render();};
+  const active=()=>Object.entries(sel).filter(([k,v])=>v);
+  const match=t=>active().every(([k,v])=>(t.tags&&t.tags[k]||[]).includes(v));
+  function card(t){
+    const g=t.tags||{},meta=[(g.phase||[]).join(", "),g.groesse?"Gruppe "+g.groesse.map(x=>x[0]).join("/"):"",(g.dauer||[]).join(", ")].filter(Boolean);
+    return `<button type="button" class="card c-${t.color}${t.soon?" soon":""}" data-id="${t.id}">
+      <span class="ct">${esc(t.name)}</span><span class="ca">${t.soon?"Digital · in Arbeit":t.art==="digital"?"Digital":"Analog"}</span>
+      <span class="cd">${esc(t.kurz)}</span>${meta.length?`<span class="cm">${meta.map(m=>`<span>${esc(m)}</span>`).join("")}</span>`:""}</button>`;
+  }
+  function render(){
+    const list=T.tools.filter(t=>(!state.art||t.art===state.art)&&match(t));
+    const n=active().length,dig=list.filter(t=>t.art==="digital"),ana=list.filter(t=>t.art==="analog");
+    const showMeeting=!n&&state.art!=="analog";
+    let h="";
+    if(dig.length||showMeeting)h+=`<h3 class="grid-title">Digitale Werkzeuge</h3><div class="cards">${dig.map(card).join("")}${showMeeting?card(MEETING):""}</div>`;
+    if(ana.length)h+=`<h3 class="grid-title">Analoge Werkzeuge</h3><div class="cards">${ana.map(card).join("")}</div>`;
+    if(!list.length)h=`<p class="empty">Kein Werkzeug passt zu allen gewählten Filtern. Lass einen Filter weg oder setze die Filter zurück.</p>`;
+    $("cards").innerHTML=h;
+    $("fCount").textContent=list.length===1?"1 Werkzeug":list.length+" Werkzeuge";
+    $("fReset").hidden=!n;
+  }
+  // Pop-up
+  const pop=$("pop");
+  function open(id){
+    const t=id==="meeting"?MEETING:T.tools.find(x=>x.id===id);if(!t)return;
+    const sb=t.steckbrief;
+    const rows=sb?T.fields.map(([k,l],i)=>`<tr class="${i<6?"k":""}"><th scope="row">${esc(l)}</th>${sb[k]?`<td>${esc(sb[k])}</td>`:`<td class="na">folgt</td>`}</tr>`).join(""):"";
+    const local=new URLSearchParams(location.search).get("local")==="1"?"?local=1":"";
+    const act=t.soon?`<p><b>Dieses Werkzeug ist noch in Arbeit.</b></p><div class="pop-actions"><a class="btn" href="${t.href}">Zur Vorschau</a></div>`
+      :t.art==="digital"?`<div class="pop-actions"><a class="btn primary" href="${t.href}${local}">Tool starten</a></div>`
+      :`<div class="pop-actions"><a class="btn primary" href="pdf/${t.id}.pdf" download>PDF herunterladen</a></div>`;
+    $("popIn").innerHTML=`<button class="x" type="button" aria-label="Schließen">×</button>
+      <div class="c-${t.color}"><h2 class="ct" id="popTitle">${esc(t.name)}</h2></div>
+      <div class="ca">${t.soon?"Digital · in Arbeit":t.art==="digital"?"Digitales Werkzeug":"Analoges Werkzeug"}</div>
+      ${(t.text||[t.kurz]).map(p=>`<p>${esc(p)}</p>`).join("")}
+      ${rows?`<table class="sb"><caption hidden>Steckbrief</caption>${rows}</table>`:""}${act}`;
+    $("popIn").querySelector(".x").onclick=()=>pop.close();
+    pop.showModal();$("popIn").scrollTop=0;
+    history.replaceState(null,"","#"+t.id);
+  }
+  pop.addEventListener("close",()=>history.replaceState(null,"",location.pathname+location.search));
+  pop.addEventListener("click",e=>{if(e.target===pop)pop.close();});
+  $("cards").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id);});
+  render();
+  const h=location.hash.slice(1);if(h&&(h==="meeting"||T.tools.some(t=>t.id===h)))open(h);
 })();
 </script>
 <style>.no-anim *{transition:none!important}</style>
