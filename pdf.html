@@ -28,8 +28,7 @@ h1{margin:0;font-family:var(--head);font-weight:900;font-size:clamp(1.2rem,2.6vw
 <header>
   <h1 id="title">PDF</h1>
   <div class="acts">
-    <button class="btn primary" type="button" id="print">Drucken</button>
-    <a class="btn" id="dl" download>Herunterladen</a>
+    <a class="btn primary" id="dl" download>Herunterladen</a>
     <a class="btn" href="./">⌂ Zur Toolbox</a>
   </div>
 </header>
@@ -42,13 +41,6 @@ h1{margin:0;font-family:var(--head);font-weight:900;font-size:clamp(1.2rem,2.6vw
   document.getElementById("title").textContent=t;document.title=t+" · KMU-Toolbox";
   const v=document.getElementById("view");v.src=f;v.title=t;
   const dl=document.getElementById("dl");dl.href=f;dl.setAttribute("download",f.split("/").pop());
-  document.getElementById("print").onclick=()=>{
-    // eigener unsichtbarer Rahmen nur fürs Drucken, damit der Druckdialog das PDF bekommt
-    let p=document.getElementById("pf");if(p)p.remove();
-    p=document.createElement("iframe");p.id="pf";p.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
-    p.onload=()=>setTimeout(()=>{try{p.contentWindow.focus();p.contentWindow.print();}catch(e){try{v.contentWindow.print();}catch(e2){window.print();}}},300);
-    p.src=f;document.body.appendChild(p);
-  };
 })();
 </script>
 </body>

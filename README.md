@@ -7,5 +7,5 @@ Finale Fassung der KMU-Toolbox (Projektmodul III, BHT Berlin × Netzwerk Großbe
 - `meeting.html`: Platzhalter für „Meeting planen“.
 - `projekt.html`: Über das Projekt, bindet https://zweifuss950.github.io/bht-transformation/ ein.
 - `lib/tools.js`: alle Werkzeug-Daten (Texte, Steckbriefe, Filterwerte). Hier neue Werkzeuge ergänzen.
-- `pdf/`: PDFs der analogen Werkzeuge (Steckbriefe, bei Win-Win Pawlins Vorlage). `pdf.html?f=pdf/…&t=Titel` zeigt ein PDF mit Knöpfen Drucken und Herunterladen. Steckbriefe neu erzeugen mit `node scripts/make-pdfs.js` (braucht Playwright).
+- `pdf/`: PDFs der analogen Werkzeuge (Steckbriefe, bei Win-Win Pawlins Vorlage). `pdf.html?f=pdf/…&t=Titel` zeigt ein PDF mit Knopf Herunterladen. Steckbriefe neu erzeugen mit `node scripts/make-pdfs.js` (braucht Playwright).
 - `img/`, `lib/`: Bilder und Bibliotheken.
