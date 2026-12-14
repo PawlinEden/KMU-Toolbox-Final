@@ -454,6 +454,14 @@ body.full .amp-stage .ampel{height:clamp(300px,70vh,760px)}
 body.embed .amp-stage .ampel{height:clamp(190px,40vh,380px)}
 body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
 @media (min-width:821px){body:not(.embed) .amp-stage .ampel{order:2}}
+
+/* Ausrufe-/Fragezeichen wie auf der Startseite, leicht überlappend an der leuchtenden Lampe */
+.ampel{container-type:size}
+.amark{position:absolute;left:60%;width:0;font-family:"Open Sans",sans-serif;font-weight:800;font-size:22cqh;line-height:1;pointer-events:none;transform:translateY(-50%) rotate(14.57deg);transform-origin:0 50%;transition:top .4s,color .4s;white-space:nowrap}
+.ampel[data-l="r"] .amark{top:22%;color:#DE5A27}.ampel[data-l="r"] .amark::before{content:"!"}
+.ampel[data-l="y"] .amark{top:48%;color:#E66FA8}.ampel[data-l="y"] .amark::before{content:"?"}
+.ampel[data-l="g"] .amark{top:73%;color:#E66FA8}.ampel[data-l="g"] .amark::before{content:"!"}
+.ampel.veto .amark{display:none}
 </style>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
 </head>
@@ -491,7 +499,7 @@ body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
       <div><h2>Stimmungsampel</h2><p class="muted">Alle zeigen am Handy anonym, wie es ihnen mit dem Thema geht. Am Beamer erscheint nur die Ampel.</p><button class="btn" id="vOnBig" type="button">Stimmungsampel einschalten</button></div>
     </div>
     <div class="amp-stage" id="vetoSide" hidden aria-label="Stimmungsampel">
-      <div class="ampel" id="ampel" data-l="g" role="img" aria-label="Ampel grün"><i class="lr"></i><i class="ly"></i><i class="lg"></i><b class="ampel-x" aria-hidden="true"></b></div>
+      <div class="ampel" id="ampel" data-l="g" role="img" aria-label="Ampel grün"><i class="lr"></i><i class="ly"></i><i class="lg"></i><b class="amark" aria-hidden="true"></b><b class="ampel-x" aria-hidden="true"></b></div>
       <div class="amp-info">
         <div class="ampel-text" id="ampelText">Weiter so</div>
         <div class="scale big" aria-hidden="true"><div class="scale-bar"></div><div class="scale-mark" id="vMark"></div></div>
