@@ -421,6 +421,20 @@ body.veto.full .clock{font-size:clamp(4.5rem,min(18vw,48vh),22rem)}
 body.full .tm-full{position:fixed}
 body.full .amp-stage .ampel i{width:clamp(80px,20vh,200px)}
 @media (max-width:820px){.tm-top{flex-direction:column;padding-right:16px}.tm-tools{width:100%;justify-content:flex-start;padding-left:16px}.amp-stage,.amp-off{flex-direction:column;text-align:center}.tm-full{position:static;align-self:center;margin-bottom:16px}}
+/* Eingebettet im Planungstool */
+body.embed{background:transparent}
+body.embed .tm-top .hero,body.embed #hTimer,body.embed .tm-full,body.embed .tm-settings{display:none!important}
+body.embed #tm{min-height:100vh}
+body.embed .tm-top{padding:10px;justify-content:center}
+body.embed .tm-tools{justify-content:center;width:100%;padding:0}
+body.embed .tm-main{padding:8px 12px;gap:12px}
+body.embed .amp-stage,body.embed .amp-off{flex-direction:column;gap:14px;text-align:center}
+body.embed .amp-stage .ampel i{width:clamp(44px,9vh,90px)}
+body.embed .amp-off .ampel i{width:clamp(36px,7vh,70px)}
+body.embed .amp-off h2{font-size:1.4rem}
+body.embed .amp-off p{font-size:.9rem}
+body.embed .amp-stage .ampel-text{font-size:clamp(1.4rem,2.4vw,2.2rem)}
+body.embed .vetobox h2{font-size:1.3rem}
 </style>
 <link rel="stylesheet" href="lib/cd.css">
 </head>
@@ -650,6 +664,15 @@ function startHost(){
   $("vJoker").checked=V.joker;$("vJoker").onchange=()=>{V.joker=$("vJoker").checked;if(!V.joker)V.veto=null;changed();};
   $("bVetoNext").onclick=()=>{V.veto=null;TM.set(TM.T.duration);resetAmpel();};
   $("bVetoGo").onclick=()=>{V.veto=null;changed();};
+  // Eingebettet im Planungstool (meeting.html): nur Ampel und QR, Meldungen an die Beamer-Ansicht
+  if(params.get("embed")==="1"){
+    document.body.classList.add("embed");
+    const pp=parseInt(params.get("people")||"0",10);if(pp&&!V.people){V.people=pp;$("vPeople").value=pp;}
+    if(params.get("joker")==="1"&&!V.on)V.joker=true;
+    $("bVetoNext").addEventListener("click",()=>parent.postMessage({kmu:"next"},location.origin));
+    let lastVeto=null;setInterval(()=>{const a=V.veto&&V.veto.at;if(a&&a!==lastVeto){lastVeto=a;parent.postMessage({kmu:"veto"},location.origin);}},400);
+    addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.kmu==="reset"&&V.on){V.veto=null;resetAmpel();}});
+  }
   TM.onChange=()=>{if(V.on){clearTimeout(pubTimer);pubTimer=setTimeout(publish,80);}};
   if(V.on)turnOn();else render();
   setInterval(render,1000);

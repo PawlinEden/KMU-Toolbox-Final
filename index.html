@@ -244,8 +244,9 @@ footer .r{text-align:right}
 (function(){
   const T=window.TOOLBOX,nav=document.getElementById("tools");
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  T.meeting={id:"meeting",art:"digital",name:"Meeting planen",color:"rosa",href:"meeting.html",soon:true,
-    kurz:"Ein Tool für das ganze Meeting, das Agendafindung, Begriffssammlung und Stimmungsampel verbindet. Kommt bald."};
+  T.meeting={id:"meeting",art:"digital",name:"Meeting planen",color:"rosa",href:"meeting.html",always:true,
+    kurz:"Ein ganzes Meeting planen: Größe und Setting wählen, Agenda mit Zeiten festlegen, passende Werkzeuge pro Agendapunkt aussuchen.",
+    text:["Zuerst wählst du, was für ein Meeting es ist und wie viele Personen kommen. Danach legst du fest, ob die Agenda schon steht, im Voraus gesammelt oder beim Termin festgelegt wird.","Zu jedem Agendapunkt bekommst du passende Werkzeuge vorgeschlagen. Am Ende gibt es einen Link mit allem Material zum Herunterladen und einen Link für die Beamer-Ansicht am Tag: Agenda, Timer mit der geplanten Zeit, die gewählten Werkzeuge pro Punkt und auf Wunsch die Stimmungsampel."]};
   const extra=[T.meeting,...T.tools.filter(t=>t.art==="analog")];
   // Plätze links und rechts neben dem Kasten (Einheiten der Zeichenfläche, 1280 breit), Mitte des Kastens bei 50/44
   const slots=[[18,22,-5],[16,30,3],[18,38,-3],[16,46,4],[82,22,4],[84,30,-3],[82,38,5],[84,46,-4]];
@@ -254,7 +255,7 @@ footer .r{text-align:right}
     const a=document.createElement("a");
     a.className="tool c-"+t.color;a.dataset.id=t.id;a.href=t.href||"#"+t.id;a.tabIndex=-1;a.style.setProperty("--i",3+i);
     a.setAttribute("aria-label",t.name+": "+t.kurz);
-    a.innerHTML=`<span class="label tl${t.soon?" soon":""}" style="${left?"right:"+(100-x)+"cqw":"left:"+x+"cqw"};top:${y}cqw;--r:${r}deg;--fx:${(50-cx).toFixed(1)}cqw;--fy:${(44-y).toFixed(1)}cqw"><span class="in"><b>${esc(t.name)}</b></span></span>`;
+    a.innerHTML=`<span class="label tl" style="${left?"right:"+(100-x)+"cqw":"left:"+x+"cqw"};top:${y}cqw;--r:${r}deg;--fx:${(50-cx).toFixed(1)}cqw;--fy:${(44-y).toFixed(1)}cqw"><span class="in"><b>${esc(t.name)}</b></span></span>`;
     nav.appendChild(a);
   });
   // Liste für schmale Bildschirme
@@ -319,10 +320,10 @@ footer .r{text-align:right}
   document.querySelectorAll(".f-art .chip").forEach(b=>b.onclick=()=>{state.art=b.dataset.art;document.querySelectorAll(".f-art .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));apply();});
   $("fReset").onclick=()=>{for(const k in sel)sel[k]="";F.querySelectorAll("select").forEach(s=>{s.value="";s.classList.remove("on");});apply();};
   const active=()=>Object.entries(sel).filter(([k,v])=>v);
-  const match=t=>(!state.art||t.art===state.art)&&(t.soon?!active().length:active().every(([k,v])=>(t.tags&&t.tags[k]||[]).includes(v)));
+  const match=t=>(!state.art||t.art===state.art)&&(t.always?true:active().every(([k,v])=>(t.tags&&t.tags[k]||[]).includes(v)));
   function apply(){
     let n=0;
-    for(const t of all){const ok=match(t);if(ok&&!t.soon)n++;document.querySelectorAll(`[data-id="${t.id}"]`).forEach(el=>{el.classList.toggle("off",!ok);if(el.classList.contains("tool"))el.tabIndex=ok&&document.getElementById("poster").classList.contains("is-open")?0:-1;});}
+    for(const t of all){const ok=match(t);if(ok&&!t.always)n++;document.querySelectorAll(`[data-id="${t.id}"]`).forEach(el=>{el.classList.toggle("off",!ok);if(el.classList.contains("tool"))el.tabIndex=ok&&document.getElementById("poster").classList.contains("is-open")?0:-1;});}
     const k=active().length+(state.art?1:0);
     $("fCount").textContent=n===0?"Kein Werkzeug passt, lass einen Filter weg.":n===1?"1 Werkzeug passt":n+" Werkzeuge passen";
     $("fReset").hidden=!active().length;$("fN").hidden=!k;$("fN").textContent=k;

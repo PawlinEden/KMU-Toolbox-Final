@@ -6,47 +6,533 @@
 <title>Meeting planen · KMU-Toolbox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Open+Sans:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://use.typekit.net/tjh6ilw.css">
 <style>
-:root{--creme:#F2ECE1;--orange:#DE5A27;--rosa:#E66FA8;--ink:#2B211C;--ink-2:#6B5A50;--white:#fff;
+:root{--creme:#F2ECE1;--creme-2:#E9E1D3;--orange:#DE5A27;--orange-dk:#B8441A;--rosa:#E66FA8;--ink:#2B211C;--ink-2:#6B5A50;--white:#fff;
+  --lila:#B488BC;--blau:#88C1D8;--gruen:#CEE1A7;--line:#E2D8C9;
   --head:"brevia","Brevia","Nunito","Arial Rounded MT Bold",system-ui,sans-serif;--body:"Open Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--creme);color:var(--ink);font-family:var(--body)}
-body{min-height:100dvh;display:flex;flex-direction:column}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:clamp(20px,3vw,36px) max(16px,5vw) 18px}
-.bars{display:flex;flex-direction:column;align-items:flex-start;gap:4px;transform:rotate(-4deg);margin-left:calc(-1 * max(16px,5vw))}
-.bar{font-family:var(--head);font-weight:900;color:#fff;background:var(--orange);font-size:clamp(1.8rem,4.4vw,3.2rem);line-height:1.1;padding:.14em .5em .2em max(16px,5vw)}
-.bar.rosa{background:var(--rosa);font-size:clamp(1rem,2vw,1.4rem)}
-.home{font-weight:700;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:.55em 1em}
+html,body{margin:0;background:var(--creme);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);font-weight:900;line-height:1.15;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;border:2px solid var(--ink);border-radius:4px;background:transparent;font-weight:700;padding:.6em 1.1em;cursor:pointer;min-height:44px;text-decoration:none}
+.btn:hover{background:var(--white)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.primary:hover{background:var(--orange-dk);border-color:var(--orange-dk)}
+.btn.small{min-height:34px;padding:.3em .7em;font-size:.88rem}
+.btn:disabled{opacity:.4;cursor:default}
+.field{border:2px solid #d8cfc2;border-radius:4px;background:#fff;padding:.5em .65em;min-height:44px;width:100%}
+.field:focus{border-color:var(--orange);outline:none}
+.label{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.muted{color:var(--ink-2)}
+.bars{display:flex;flex-direction:column;align-items:flex-start;gap:3px;transform:rotate(-4deg);transform-origin:0 100%}
+.bar{font-family:var(--head);font-weight:900;color:#fff;background:var(--orange);font-size:clamp(1.8rem,4.4vw,3.2rem);line-height:1.1;padding:.12em .5em .18em max(16px,5vw);margin-left:calc(-1 * max(16px,5vw))}
+.bar.rosa{background:var(--rosa);font-size:clamp(1rem,2vw,1.35rem);padding:.25em .8em .3em max(16px,5vw)}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#fff;padding:.7em 1.2em;border-radius:6px;z-index:50;font-weight:600}
+
+/* ---------- Planung ---------- */
+#plan header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;padding:clamp(22px,3vw,40px) max(16px,5vw) 10px}
+.home{font-weight:700;text-decoration:none;border:2px solid var(--ink);border-radius:4px;padding:.5em 1em}
 .home:hover{background:#fff}
-main{flex:1;padding:0 max(16px,5vw) 32px}
-footer{background:var(--rosa);color:#fff;padding:14px max(16px,5vw);font-size:.85rem}
-footer a{color:#fff}
-.soon{max-width:720px;background:#fff;padding:28px clamp(18px,4vw,40px);border-radius:6px;margin-top:20px}
-.soon h2{font-family:var(--head);font-weight:900;font-size:1.6rem;margin:0 0 10px}
-.soon p{line-height:1.55}
-.links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.links a{display:inline-block;font-weight:700;text-decoration:none;color:#fff;background:var(--orange);padding:.6em 1.1em;border-radius:4px}
+.wrap{max-width:980px;margin:0 auto;padding:10px max(16px,4vw) 60px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 18px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;color:var(--ink-2);background:#fff;border-radius:999px;padding:.3em .9em .3em .35em}
+.steps li b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--creme-2);font-size:.8rem}
+.steps li.on{color:var(--ink)}.steps li.on b{background:var(--orange);color:#fff}
+.steps li.done b{background:var(--ink);color:#fff}
+.card{background:#fff;border-radius:6px;padding:clamp(18px,3vw,30px);margin-bottom:16px}
+.card h2{font-size:1.5rem;margin-bottom:6px}
+.card > p{margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grid2 label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:6px 0}
+.opt{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--creme);border:3px solid transparent;border-radius:6px;padding:12px 14px;cursor:pointer}
+.opt b{font-family:var(--head);font-weight:900;font-size:1.1rem}
+.opt span{font-size:.9rem;color:var(--ink-2)}
+.opt[aria-pressed="true"]{border-color:var(--orange);background:#fff4ee}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:12px}
+.chk input{width:20px;height:20px;accent-color:var(--orange);margin-top:2px;flex:none}
+.chk small{display:block;font-weight:400;color:var(--ink-2)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.sizehint{margin:10px 0 0;font-weight:600}
+.sizehint b{background:var(--orange);color:#fff;border-radius:999px;padding:.05em .6em;margin-right:4px}
+/* Agenda bearbeiten */
+.ag-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:top}
+.ag-row{display:grid;grid-template-columns:34px 1fr 96px auto;gap:8px;align-items:center;background:var(--creme);border-radius:6px;padding:8px}
+.ag-row .n{font-family:var(--head);font-weight:900;color:var(--orange);text-align:center;font-size:1.2rem}
+.ag-row .min{display:flex;align-items:center;gap:4px}
+.ag-row .min input{text-align:right}
+.ag-row .acts{display:flex;gap:4px}
+.ib{width:36px;height:36px;border:0;border-radius:4px;background:#fff;cursor:pointer;font-weight:800}
+.ib:hover{background:var(--creme-2)}
+.ib:disabled{opacity:.3;cursor:default}
+.sum{font-weight:700}
+@media (max-width:620px){.ag-row{grid-template-columns:28px 1fr;}.ag-row .min,.ag-row .acts{grid-column:2}}
+.paste{margin-top:12px}
+.paste textarea{min-height:120px;resize:vertical}
+/* Tools pro Agendapunkt */
+.tp{border-top:2px solid var(--creme-2);padding:14px 0}
+.tp:first-of-type{border-top:0}
+.tp h3{font-size:1.2rem;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tp h3 small{font-family:var(--body);font-weight:600;font-size:.9rem;color:var(--ink-2)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tchip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--c);background:#fff;border-radius:999px;padding:.3em .85em;cursor:pointer;font-weight:700;font-size:.92rem}
+.tchip[aria-pressed="true"]{background:var(--c);color:var(--tc,#fff)}
+.tchip .why{font-weight:400;font-size:.78rem;opacity:.8}
+.tchip .i{border:0;background:none;padding:0 0 0 4px;cursor:pointer;font-weight:800;color:inherit;opacity:.7}
+.c-lila{--c:var(--lila)}.c-blau{--c:var(--blau)}.c-gruen{--c:#9DBB6B;--tc:var(--ink)}.c-orange{--c:var(--orange)}.c-rosa{--c:var(--rosa)}
+.none{font-size:.9rem;color:var(--ink-2);margin-top:8px}
+/* Fertig */
+.links{display:grid;gap:12px}
+.lk{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;background:var(--creme);border-radius:6px;padding:14px}
+.lk b{font-family:var(--head);font-weight:900;font-size:1.15rem}
+.lk .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.lk p{margin:2px 0 0;font-size:.9rem;color:var(--ink-2)}
+@media (max-width:620px){.lk{grid-template-columns:1fr}.lk .btns{justify-content:flex-start}}
+dialog.pop{border:0;border-radius:8px;padding:0;width:min(700px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--creme)}
+dialog.pop::backdrop{background:#2b211c99}
+.pop-in{padding:26px clamp(18px,4vw,36px);overflow:auto;max-height:calc(100dvh - 24px)}
+.pop-in h2{font-size:1.7rem;margin:0 0 10px}
+.pop .x{float:right;width:40px;height:40px;border-radius:50%;border:0;background:var(--orange);color:#fff;font-size:1.3rem;cursor:pointer}
+
+/* ---------- Material ---------- */
+#mat .wrap{max-width:900px}
+.mat-head{display:flex;flex-wrap:wrap;gap:6px 18px;margin:28px 0 18px;font-weight:600}
+.mat-head span{background:#fff;border-radius:999px;padding:.25em .9em}
+table.ag{width:100%;border-collapse:collapse;background:#fff;border-radius:6px;overflow:hidden}
+table.ag th,table.ag td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ag th{background:#fbe3ee;font-size:.85rem}
+.mtool{background:#fff;border-radius:6px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:start}
+.mtool h3{font-size:1.2rem}
+.mtool dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.92rem}
+.mtool dt{font-weight:700}.mtool dd{margin:0}
+.sec{font-size:1.35rem;margin:28px 0 12px}
+@media print{.noprint{display:none!important}body{background:#fff}.mtool,.card,table.ag{break-inside:avoid}}
+
+/* ---------- Beamer-Ansicht am Tag ---------- */
+#day{min-height:100dvh;display:flex;flex-direction:column}
+.d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:clamp(18px,2.6vw,34px) clamp(16px,2.5vw,32px) 8px 0}
+.d-top .bar{font-size:clamp(1.6rem,3.4vw,3rem)}
+.d-top .bar.rosa{font-size:clamp(.95rem,1.6vw,1.3rem)}
+.tbox{background:#fff;border-radius:8px;padding:10px 14px;min-width:200px;flex:none}
+.tbox .tc{font-family:var(--head);font-weight:900;font-size:2.4rem;line-height:1.05;font-variant-numeric:tabular-nums;border:0;background:none;padding:0;cursor:pointer}
+.tbox .tc.run{color:var(--orange)}
+.tbox .tc.over{color:var(--rosa)}
+.tbox .tt{height:4px;background:var(--creme-2);border-radius:99px;overflow:hidden;margin:4px 0 8px}
+.tbox .tf{height:100%;background:var(--orange-dk);width:100%}
+.tbox .tb{display:flex;gap:5px;background:var(--creme);border-radius:999px;padding:4px}
+.tbox .tb button{width:36px;height:36px;border:0;border-radius:50%;background:#fff;cursor:pointer;font-weight:800;font-size:.85rem}
+.tbox .tb button.play{background:var(--orange-dk);color:#fff;width:42px;height:42px;margin-top:-3px}
+.d-body{flex:1;display:flex;gap:18px;padding:12px clamp(16px,2.5vw,32px);min-height:0}
+.d-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.d-side{width:clamp(260px,26vw,380px);flex:none;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.d-side .label{padding:10px 14px 0}
+.d-side iframe{flex:1;border:0;width:100%;min-height:420px}
+.d-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px clamp(16px,2.5vw,32px) 18px;flex-wrap:wrap}
+.d-foot .mid{display:flex;gap:8px}
+.ov{background:#fff;border-radius:8px;padding:clamp(16px,2.4vw,28px)}
+.ov h2{font-size:1.6rem;margin-bottom:12px}
+.ov .ag-row{background:var(--creme)}
+.ov .tools-mini{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;font-size:.82rem}
+.ov .tools-mini span{background:#fff;border-radius:999px;padding:.1em .7em}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tcard{background:#fff;border-radius:8px;padding:0 20px 18px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.tcard .ct{align-self:flex-start;margin:16px 0 4px -26px;background:var(--c);color:var(--tc,#fff);font-family:var(--head);font-weight:900;font-size:1.4rem;padding:.25em .9em .3em 26px;transform:rotate(-3deg);transform-origin:0 100%}
+.tcard p{margin:0;line-height:1.5}
+.tcard .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.notool{background:#fff;border-radius:8px;padding:28px;font-size:1.2rem}
+.frame{flex:1;display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;min-height:60vh}
+.frame .fbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--creme-2)}
+.frame iframe{flex:1;border:0;width:100%}
+.veto{background:var(--ink);color:#fff;border-radius:8px;padding:14px 18px;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.endbox{background:#fff;border-radius:8px;padding:28px}
+.endbox h2{font-size:2rem;margin-bottom:10px}
+@media (max-width:900px){.d-body{flex-direction:column}.d-side{width:100%}.d-side iframe{min-height:360px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="bars"><span class="bar">Meeting planen</span><span class="bar rosa">Kommt bald</span></div>
-  <a class="home" href="./">⌂ Zur Toolbox</a>
-</header>
-<main>
-  <section class="soon">
-    <h2>Ein Tool für das ganze Meeting</h2>
-    <p>Hier entsteht ein Werkzeug, das die digitalen Tools miteinander verbindet: Agendafindung, Begriffssammlung und Stimmungsampel greifen ineinander, vom Festlegen der Agenda bis zum Abschluss.</p>
-    <p>Bis dahin lassen sich die Werkzeuge einzeln nutzen:</p>
-    <ul class="links">
-      <li><a href="agenda.html">Agendafindung</a></li>
-      <li><a href="begriffe.html">Begriffssammlung</a></li>
-      <li><a href="ampel.html">Stimmungsampel</a></li>
-    </ul>
-  </section>
-</main>
-<footer>Projektmodul III · Netzwerk Großbeerenstraße</footer>
+
+<!-- ================= Planung ================= -->
+<section id="plan" hidden>
+  <header>
+    <div class="bars"><span class="bar">Meeting planen</span><span class="bar rosa">Alles für deinen Termin</span></div>
+    <a class="home" href="./">⌂ Zur Toolbox</a>
+  </header>
+  <div class="wrap">
+    <ol class="steps" id="steps"></ol>
+
+    <!-- Schritt 1 -->
+    <div class="card" data-step="1">
+      <h2>Was für ein Meeting?</h2>
+      <p class="muted">Danach zeigt dir die Toolbox nur Werkzeuge, die zu Größe und Setting passen.</p>
+      <div class="grid2">
+        <label>Name des Meetings<input class="field" id="pName" maxlength="80" placeholder="z. B. Jour fixe Dezember"></label>
+        <label>Datum (optional)<input class="field" id="pDate" type="date"></label>
+        <label>Wie viele Personen?<input class="field" id="pPeople" type="number" min="2" max="200" placeholder="z. B. 15"></label>
+        <label>Anlass<select class="field" id="pAnlass">
+          <option value="">Bitte wählen</option><option>Teammeeting</option><option>Gesamtteam / Jour fixe</option><option>Abteilungsmeeting</option><option>Workshop</option><option>Kick-off</option><option>Planungsmeeting</option><option>Sonstiges</option>
+        </select></label>
+      </div>
+      <div class="label" style="margin-top:16px">Setting</div>
+      <div class="opts" id="pSetting" role="group" aria-label="Setting">
+        <button class="opt" type="button" data-v="Präsenz"><b>Vor Ort</b><span>Alle in einem Raum</span></button>
+        <button class="opt" type="button" data-v="Hybrid"><b>Hybrid</b><span>Teils vor Ort, teils online</span></button>
+        <button class="opt" type="button" data-v="Remote"><b>Remote</b><span>Alle online</span></button>
+      </div>
+      <p class="sizehint" id="sizeHint" hidden></p>
+      <div id="ampelRow">
+        <label class="chk"><input type="checkbox" id="pAmpel"> <span>Stimmungsampel im ganzen Meeting zeigen<small>Alle zeigen am Handy anonym Grün, Gelb oder Rot. Die Ampel steht am Beamer neben jedem Agendapunkt.</small></span></label>
+        <label class="chk" id="jokerRow" hidden><input type="checkbox" id="pJoker"> <span>Joker erlauben<small>Jede Person kann einmal im Meeting ein Veto einlegen.</small></span></label>
+      </div>
+      <p class="none" id="ampelNo" hidden>Die Stimmungsampel passt nicht zu dieser Gruppengröße oder diesem Setting.</p>
+    </div>
+
+    <!-- Schritt 2 -->
+    <div class="card" data-step="2">
+      <h2>Wie steht es um die Agenda?</h2>
+      <div class="opts" id="pAgMode" role="group" aria-label="Agenda">
+        <button class="opt" type="button" data-v="fertig"><b>Die Agenda steht schon</b><span>Du trägst die Punkte gleich mit Zeiten ein</span></button>
+        <button class="opt" type="button" data-v="vorab"><b>Im Voraus sammeln</b><span>Alle schicken vorher per Link ihre Fragen, im Meeting wird priorisiert</span></button>
+        <button class="opt" type="button" data-v="vorort"><b>Beim Termin festlegen</b><span>Das Meeting startet mit der Agendafindung vor Ort</span></button>
+      </div>
+      <div id="vorabBox" hidden>
+        <p style="margin-top:14px">Starte die Agendafindung und schick den Link an alle. Wenn die Fragen gesammelt sind, kopierst du dort die Liste mit „Als Text kopieren“ und fügst sie hier ein. Du kannst die Punkte auch später nachtragen.</p>
+        <a class="btn" id="vorabLink" href="agenda.html" target="_blank" rel="noopener">Agendafindung im Voraus starten ↗</a>
+        <label class="paste" style="display:flex;flex-direction:column;gap:6px;font-weight:700">Ergebnis der Agendafindung einfügen (optional)
+          <textarea class="field" id="pPaste" placeholder="1. Wie planen wir den Urlaub?&#10;2. Was machen wir mit dem neuen Drucker?"></textarea></label>
+        <button class="btn small" id="pPasteGo" type="button" style="margin-top:8px">Als Agendapunkte übernehmen</button>
+      </div>
+      <p class="muted" id="vorortHint" hidden style="margin-top:14px">Der erste Punkt am Termin ist die Agendafindung vor Ort. Danach kannst du die gefundenen Punkte in der Beamer-Ansicht direkt eintragen. Hier kannst du schon Punkte vormerken, die sicher drankommen.</p>
+    </div>
+
+    <!-- Schritt 3 -->
+    <div class="card" data-step="3">
+      <h2>Agendapunkte und Zeiten</h2>
+      <p class="muted">Wie lange soll jeder Punkt ungefähr dauern? Der Timer am Beamer startet später mit dieser Zeit.</p>
+      <ol class="ag-list" id="pItems"></ol>
+      <div class="nav" style="margin-top:0"><button class="btn small" id="pAdd" type="button">+ Agendapunkt</button><span class="sum" id="pSum"></span></div>
+    </div>
+
+    <!-- Schritt 4 -->
+    <div class="card" data-step="4">
+      <h2>Werkzeuge pro Agendapunkt</h2>
+      <p class="muted">Vorschläge passend zu <span id="tFit"></span>. Antippen zum Hinzufügen, ⓘ für die Beschreibung.</p>
+      <div id="pTools"></div>
+    </div>
+
+    <!-- Schritt 5 -->
+    <div class="card" data-step="5">
+      <h2>Fertig geplant</h2>
+      <p class="muted">Die Links enthalten deine ganze Planung. Speichere sie dir oder schick sie an den Laptop, der am Tag am Beamer hängt.</p>
+      <div class="links">
+        <div class="lk"><div><b>Material für den Tag</b><p>Agenda, Werkzeuge und alle PDFs zum Herunterladen.</p></div><div class="btns"><a class="btn" id="lMat" target="_blank" rel="noopener">Öffnen ↗</a><button class="btn" type="button" data-copy="lMat">Link kopieren</button></div></div>
+        <div class="lk"><div><b>Beamer-Ansicht für den Termin</b><p>Agenda am Anfang noch anpassen, dann Punkt für Punkt durch das Meeting.</p></div><div class="btns"><a class="btn primary" id="lDay" target="_blank" rel="noopener">Öffnen ↗</a><button class="btn" type="button" data-copy="lDay">Link kopieren</button></div></div>
+      </div>
+    </div>
+
+    <div class="nav"><button class="btn" id="bBack" type="button">← Zurück</button><button class="btn primary" id="bNext" type="button">Bestätigen →</button></div>
+    <p class="muted" style="margin-top:24px;font-size:.85rem">Die Planung bleibt in diesem Browser gespeichert. <button class="btn small" id="bNewPlan" type="button" style="margin-left:6px">Neue Planung beginnen</button></p>
+  </div>
+  <dialog class="pop" id="pop"><div class="pop-in" id="popIn"></div></dialog>
+</section>
+
+<!-- ================= Material ================= -->
+<section id="mat" hidden>
+  <div style="padding:clamp(22px,3vw,40px) max(16px,5vw) 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div class="bars"><span class="bar" id="mTitle">Material</span><span class="bar rosa">Material für den Tag</span></div>
+    <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start"><a class="btn primary" id="mDay" target="_blank" rel="noopener">Beamer-Ansicht ↗</a><a class="btn" href="./">⌂ Zur Toolbox</a></div>
+  </div>
+  <div class="wrap" id="mBody"></div>
+</section>
+
+<!-- ================= Beamer-Ansicht ================= -->
+<section id="day" hidden>
+  <div class="d-top">
+    <div class="bars"><span class="bar" id="dTitle">Agenda</span><span class="bar rosa" id="dSub"></span></div>
+    <div class="tbox" id="tbox" hidden>
+      <div class="label">Timer</div>
+      <button class="tc" id="tClock" type="button" title="Klicken zum Starten oder Pausieren">00:00</button>
+      <div class="tt"><div class="tf" id="tFill"></div></div>
+      <div class="tb"><button class="play" id="tPlay" type="button" aria-label="Start oder Pause">▶</button><button id="tMinus" type="button" aria-label="Eine Minute weniger">−1</button><button id="tPlus" type="button" aria-label="Eine Minute mehr">+1</button><button id="tReset" type="button" aria-label="Zurücksetzen">↺</button></div>
+    </div>
+  </div>
+  <div class="d-body">
+    <div class="d-main" id="dMain"></div>
+    <aside class="d-side" id="dSide" hidden><div class="label">Stimmungsampel</div><iframe id="ampFrame" title="Stimmungsampel"></iframe></aside>
+  </div>
+  <div class="d-foot">
+    <button class="btn" id="dPrev" type="button">← Zurück</button>
+    <div class="mid"><button class="btn" id="dOv" type="button">Agenda</button></div>
+    <button class="btn primary" id="dNext" type="button">Weiter →</button>
+  </div>
+</section>
+
+<script src="lib/tools.js"></script>
+<script>
+(function(){
+const T=window.TOOLBOX,$=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LOCAL=new URLSearchParams(location.search).get("local")==="1";
+const VIEW=new URLSearchParams(location.search).get("view")||"plan";
+const byId=id=>T.tools.find(t=>t.id===id);
+const AGENDA_VORORT={id:"agendafindung-vorort",art:"digital",name:"Agendafindung vor Ort",color:"lila",href:"agenda-vorort.html",
+  kurz:"Alle schreiben per QR-Code eine Frage, danach werden die Themen gemeinsam priorisiert.",text:["Alle schreiben im Meeting per QR-Code eine Frage, ohne die anderen zu sehen. Danach erscheinen alle Fragen am Beamer, die Moderation wählt die Themen aus, und alle priorisieren sie am Handy. Die gefundenen Punkte trägst du danach in der Agenda ein."]};
+const toolById=id=>id===AGENDA_VORORT.id?AGENDA_VORORT:byId(id);
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200);}
+const rid=()=>Math.random().toString(36).slice(2,9);
+const sizeOf=n=>!n?null:n<=10?"S (5–10)":n<=25?"M (11–25)":"L (25–50)";
+const DMIN={"unter 5 Min":0,"5–15 Min":5,"15–30 Min":15,"über 30 Min":30};
+const minNeed=t=>{const d=t.tags&&t.tags.dauer;return d&&d.length?Math.min(...d.map(x=>DMIN[x]??0)):0;};
+function fits(t,P){const g=t.tags||{},sz=sizeOf(P.people);
+  if(sz&&g.groesse&&!g.groesse.includes(sz))return false;
+  if(!g.groesse&&sz)return false; // ohne Angabe zur Größe nicht vorschlagen
+  if(P.setting&&g.setting&&!g.setting.includes(P.setting))return false;
+  return true;}
+// Link-Kodierung: ganze Planung steckt im Link
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec=s=>{try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));}catch(e){return null;}};
+const base=()=>location.origin+location.pathname;
+const link=(view,P)=>`${base()}?view=${view}${LOCAL?"&local=1":""}#${enc(P)}`;
+const fmtMin=m=>m>=60?`${Math.floor(m/60)} h ${m%60?m%60+" Min":""}`.trim():`${m} Min`;
+
+/* ================= Planung ================= */
+function planView(){
+  $("plan").hidden=false;
+  const KEY="meetplan:v1";
+  const fresh=()=>({v:1,name:"",date:"",people:"",anlass:"",setting:"",ampel:false,joker:false,agMode:"",items:[]});
+  let P;try{P=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){P=fresh();}
+  let step=Math.min(P.step||1,5);
+  const save=()=>{P.step=step;try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+  const NAMES=["Meeting","Agenda","Zeiten","Werkzeuge","Fertig"];
+  // Schritt 1
+  $("pName").value=P.name;$("pDate").value=P.date;$("pPeople").value=P.people;$("pAnlass").value=P.anlass;$("pAmpel").checked=P.ampel;$("pJoker").checked=P.joker;
+  $("pName").oninput=()=>{P.name=$("pName").value;save();};$("pDate").oninput=()=>{P.date=$("pDate").value;save();};
+  $("pAnlass").onchange=()=>{P.anlass=$("pAnlass").value;save();};
+  $("pPeople").oninput=()=>{P.people=Math.max(0,Math.min(200,parseInt($("pPeople").value,10)||0))||"";save();render();};
+  $("pAmpel").onchange=()=>{P.ampel=$("pAmpel").checked;save();render();};$("pJoker").onchange=()=>{P.joker=$("pJoker").checked;save();};
+  const group=(id,key,after)=>{$(id).querySelectorAll(".opt").forEach(b=>b.onclick=()=>{P[key]=b.dataset.v;save();after&&after();render();});};
+  group("pSetting","setting");
+  group("pAgMode","agMode",()=>{if(P.agMode==="vorort"&&!P.items.some(i=>i.fixed))P.items.unshift({id:rid(),title:"Agenda festlegen",min:15,tools:[AGENDA_VORORT.id],fixed:true});
+    if(P.agMode!=="vorort")P.items=P.items.filter(i=>!i.fixed);
+    if(P.agMode==="vorab")P.items.forEach(i=>{});});
+  $("vorabLink").href="agenda.html"+(LOCAL?"?local=1":"");
+  $("pPasteGo").onclick=()=>{
+    const lines=$("pPaste").value.split(/\n/).map(l=>l.trim()).filter(Boolean);
+    let items=lines.filter(l=>/^\d+[.)]\s+/.test(l)).map(l=>l.replace(/^\d+[.)]\s+/,""));
+    if(!items.length)items=lines;
+    if(!items.length)return toast("Bitte zuerst das Ergebnis einfügen.");
+    // erste Zeile ohne Nummer ist oft der Titel der Sitzung
+    items.forEach(t=>P.items.push({id:rid(),title:t.slice(0,120),min:15,tools:[]}));
+    $("pPaste").value="";save();render();toast(items.length+" Agendapunkte übernommen");
+  };
+  // Schritt 3
+  $("pAdd").onclick=()=>{P.items.push({id:rid(),title:"",min:15,tools:[]});save();render();setTimeout(()=>{const ins=$("pItems").querySelectorAll("input.t");ins[ins.length-1]?.focus();},30);};
+  function renderItems(){
+    const ol=$("pItems");ol.innerHTML="";
+    P.items.forEach((it,i)=>{
+      const li=document.createElement("li");li.className="ag-row";
+      li.innerHTML=`<span class="n">${i+1}</span><input class="field t" maxlength="120" placeholder="Agendapunkt" value="${esc(it.title)}" ${it.fixed?"readonly":""} aria-label="Agendapunkt ${i+1}">
+        <span class="min"><input class="field m" type="number" min="1" max="240" value="${it.min}" aria-label="Minuten"> <span>Min</span></span>
+        <span class="acts"><button class="ib up" type="button" aria-label="Nach oben" ${i===0?"disabled":""}>↑</button><button class="ib dn" type="button" aria-label="Nach unten" ${i===P.items.length-1?"disabled":""}>↓</button><button class="ib del" type="button" aria-label="Löschen">✕</button></span>`;
+      li.querySelector(".t").oninput=e=>{it.title=e.target.value;save();};
+      li.querySelector(".m").oninput=e=>{it.min=Math.max(1,Math.min(240,parseInt(e.target.value,10)||1));save();sum();};
+      li.querySelector(".up").onclick=()=>{[P.items[i-1],P.items[i]]=[P.items[i],P.items[i-1]];save();render();};
+      li.querySelector(".dn").onclick=()=>{[P.items[i+1],P.items[i]]=[P.items[i],P.items[i+1]];save();render();};
+      li.querySelector(".del").onclick=()=>{P.items.splice(i,1);save();render();};
+      ol.append(li);
+    });
+    if(!P.items.length)ol.innerHTML=`<li class="muted">Noch keine Agendapunkte.</li>`;
+    sum();
+  }
+  function sum(){const m=P.items.reduce((a,b)=>a+(b.min||0),0);$("pSum").textContent=m?"Gesamt: "+fmtMin(m):"";}
+  // Schritt 4
+  function chip(t,it,why){
+    const on=it.tools.includes(t.id);
+    const b=document.createElement("span");b.className="tchip c-"+t.color;b.setAttribute("role","button");b.tabIndex=0;b.setAttribute("aria-pressed",String(on));
+    b.innerHTML=`${on?"✓ ":"+ "}${esc(t.name)}${why?` <span class="why">${esc(why)}</span>`:""}<button class="i" type="button" aria-label="Beschreibung ${esc(t.name)}">ⓘ</button>`;
+    const tog=()=>{if(it.tools.includes(t.id))it.tools=it.tools.filter(x=>x!==t.id);else it.tools.push(t.id);save();renderTools();};
+    b.onclick=e=>{if(e.target.closest(".i")){info(t);return;}tog();};
+    b.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest(".i")){e.preventDefault();tog();}};
+    return b;
+  }
+  function renderTools(){
+    const box=$("pTools");box.innerHTML="";
+    const sz=sizeOf(P.people);$("tFit").textContent=[P.people?P.people+" Personen":"",P.setting==="Präsenz"?"vor Ort":P.setting].filter(Boolean).join(", ")||"deinem Meeting";
+    const cand=T.tools.filter(t=>t.id!=="agendafindung"&&t.id!=="stimmungsampel"&&fits(t,P));
+    if(!P.items.length){box.innerHTML=`<p class="none">Lege zuerst Agendapunkte an.</p>`;return;}
+    P.items.forEach((it,i)=>{
+      const d=document.createElement("div");d.className="tp";
+      d.innerHTML=`<h3>${i+1}. ${esc(it.title||"Ohne Titel")} <small>${it.min} Min</small></h3>`;
+      const s=document.createElement("div");s.className="sugg";
+      // vorhandene Auswahl (auch Werkzeuge, die nicht mehr passen) zuerst
+      it.tools.filter(id=>!cand.some(t=>t.id===id)).forEach(id=>{const t=toolById(id);if(t)s.append(chip(t,it));});
+      const ph=i===0?["Einstieg","Hauptteil"]:i===P.items.length-1?["Hauptteil","Abschluss","Zwischendurch"]:["Hauptteil","Zwischendurch"];
+      const list=cand.filter(t=>!t.tags.phase||t.tags.phase.some(p=>ph.includes(p))).sort((a,b)=>(minNeed(a)>it.min)-(minNeed(b)>it.min));
+      list.forEach(t=>s.append(chip(t,it,minNeed(t)>it.min?"braucht mehr Zeit":"")));
+      if(!s.children.length)s.innerHTML=`<span class="none">Keine passenden Vorschläge für diese Größe.</span>`;
+      d.append(s);box.append(d);
+    });
+  }
+  function info(t){
+    const sb=t.steckbrief||{};
+    $("popIn").innerHTML=`<button class="x" type="button" aria-label="Schließen">×</button><h2>${esc(t.name)}</h2>${(t.text||[t.kurz]).map(p=>`<p>${esc(p)}</p>`).join("")}
+      ${sb.dauer||sb.ressourcen?`<p class="muted">${sb.dauer?"Dauer: "+esc(sb.dauer)+". ":""}${sb.ressourcen?"Material: "+esc(sb.ressourcen):""}</p>`:""}`;
+    $("popIn").querySelector(".x").onclick=()=>$("pop").close();$("pop").showModal();
+  }
+  $("pop").addEventListener("click",e=>{if(e.target===$("pop"))$("pop").close();});
+  // Schritt 5
+  function renderLinks(){
+    const clean={...P};delete clean.step;
+    $("lMat").href=link("material",clean);$("lDay").href=link("tag",clean);
+  }
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const h=$(b.dataset.copy).href;navigator.clipboard?.writeText(h).then(()=>toast("Link kopiert"),()=>toast("Kopieren nicht möglich"));});
+  // Prüfen, ob ein Schritt fertig ist
+  function ok(s){
+    if(s===1){if(!P.people)return"Bitte die Personenzahl eintragen.";if(!P.setting)return"Bitte ein Setting wählen.";}
+    if(s===2&&!P.agMode)return"Bitte wählen, wie es mit der Agenda aussieht.";
+    if(s===3){if(P.agMode==="fertig"&&!P.items.length)return"Bitte mindestens einen Agendapunkt eintragen.";if(P.items.some(i=>!i.title.trim()))return"Bitte allen Agendapunkten einen Namen geben.";}
+    return"";
+  }
+  $("bNext").onclick=()=>{const m=ok(step);if(m)return toast(m);if(step<5){step++;save();render();scrollTo({top:0,behavior:"smooth"});}};
+  $("bBack").onclick=()=>{if(step>1){step--;save();render();scrollTo({top:0,behavior:"smooth"});}};
+  $("bNewPlan").onclick=()=>{if(!confirm("Die aktuelle Planung verwerfen und neu beginnen?"))return;P=fresh();step=1;save();location.reload();};
+  function render(){
+    $("steps").innerHTML=NAMES.map((n,i)=>`<li class="${i+1===step?"on":i+1<step?"done":""}"><b>${i+1<step?"✓":i+1}</b>${n}</li>`).join("");
+    document.querySelectorAll("#plan [data-step]").forEach(c=>c.hidden=+c.dataset.step!==step);
+    document.querySelectorAll("#pSetting .opt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===P.setting)));
+    document.querySelectorAll("#pAgMode .opt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===P.agMode)));
+    const sz=sizeOf(P.people);$("sizeHint").hidden=!sz;if(sz)$("sizeHint").innerHTML=`<b>${sz.split(" ")[0]}</b> Gruppengröße ${esc(sz)}`;
+    const amp=byId("stimmungsampel"),ampFits=!P.people||!P.setting||fits(amp,P);
+    $("ampelRow").hidden=!ampFits;$("ampelNo").hidden=ampFits;if(!ampFits&&P.ampel){P.ampel=false;save();}
+    $("pAmpel").checked=P.ampel;$("jokerRow").hidden=!P.ampel;
+    $("vorabBox").hidden=P.agMode!=="vorab";$("vorortHint").hidden=P.agMode!=="vorort";
+    $("bBack").style.visibility=step>1?"visible":"hidden";
+    $("bNext").hidden=step===5;$("bNext").textContent=step===4?"Fertig →":"Bestätigen →";
+    if(step===3)renderItems();if(step===4)renderTools();if(step===5)renderLinks();
+  }
+  render();
+}
+
+/* ================= Material ================= */
+function matView(P){
+  $("mat").hidden=false;document.title="Material · "+(P.name||"Meeting");
+  $("mTitle").textContent=P.name||"Unser Meeting";$("mDay").href=link("tag",P);
+  const used=[...new Set(P.items.flatMap(i=>i.tools))].map(toolById).filter(Boolean);
+  if(P.ampel)used.push(byId("stimmungsampel"));
+  const dig=used.filter(t=>t.art==="digital"),ana=used.filter(t=>t.art==="analog");
+  const total=P.items.reduce((a,b)=>a+(b.min||0),0);
+  let h=`<div class="mat-head">${P.date?`<span>${esc(new Date(P.date+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</span>`:""}<span>${esc(P.people)} Personen</span><span>${esc(P.setting==="Präsenz"?"Vor Ort":P.setting)}</span>${P.anlass?`<span>${esc(P.anlass)}</span>`:""}${total?`<span>ca. ${fmtMin(total)}</span>`:""}</div>`;
+  h+=`<h2 class="sec">Agenda</h2>`;
+  if(P.items.length)h+=`<table class="ag"><tr><th>#</th><th>Agendapunkt</th><th>Zeit</th><th>Werkzeuge</th></tr>${P.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.title)}</td><td>${it.min} Min</td><td>${it.tools.map(id=>esc(toolById(id)?.name||"")).join(", ")||"–"}</td></tr>`).join("")}</table>`;
+  else h+=`<p class="muted">Die Agenda wird am Termin festgelegt.</p>`;
+  if(P.agMode==="vorab")h+=`<p class="muted" style="margin-top:10px">Agenda im Voraus sammeln: <a href="agenda.html${LOCAL?"?local=1":""}" target="_blank" rel="noopener">Agendafindung öffnen</a></p>`;
+  const sb=(t,k)=>t.steckbrief&&t.steckbrief[k];
+  const card=t=>`<div class="mtool"><div><h3>${esc(t.name)}</h3><dl>${sb(t,"vorbereitung")?`<dt>Vorbereitung</dt><dd>${esc(sb(t,"vorbereitung"))}</dd>`:""}${sb(t,"ressourcen")?`<dt>Material</dt><dd>${esc(sb(t,"ressourcen"))}</dd>`:""}${sb(t,"dauer")?`<dt>Dauer</dt><dd>${esc(sb(t,"dauer"))}</dd>`:""}</dl></div>
+    <div class="noprint">${t.art==="analog"?`<a class="btn small primary" href="pdf.html?f=${encodeURIComponent(t.vorlage||"pdf/"+t.id+".pdf")}&t=${encodeURIComponent(t.name)}" target="_blank" rel="noopener">PDF öffnen ↗</a>`:`<a class="btn small" href="${t.href}${LOCAL?"?local=1":""}" target="_blank" rel="noopener">Ausprobieren ↗</a>`}</div></div>`;
+  if(ana.length)h+=`<h2 class="sec">Analoge Werkzeuge: zum Ausdrucken und Mitbringen</h2>${ana.map(card).join("")}`;
+  if(dig.length)h+=`<h2 class="sec">Digitale Werkzeuge</h2><p class="muted">Am Tag brauchst du einen Laptop am Beamer mit WLAN. Die Teilnehmenden machen per QR-Code mit dem Handy mit.</p>${dig.map(card).join("")}`;
+  $("mBody").innerHTML=h;
+}
+
+/* ================= Beamer-Ansicht ================= */
+function dayView(P0){
+  $("day").hidden=false;
+  const KEY="meetday:"+enc(P0).slice(0,60);
+  let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
+  if(!S)S={items:P0.items.map(i=>({...i,id:i.id||rid()})),cur:-1};
+  const P={...P0};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+  document.title=(P.name||"Meeting")+" · Beamer";
+  // Stimmungsampel daneben
+  if(P.ampel){$("dSide").hidden=false;$("ampFrame").src=`ampel.html?embed=1&people=${encodeURIComponent(P.people||"")}${P.joker?"&joker=1":""}${LOCAL?"&local=1":""}`;}
+  addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;
+    if(e.data.kmu==="veto"){tm.pause();showVeto=true;renderTop();}
+    if(e.data.kmu==="next"){showVeto=false;go(S.cur+1);}});
+  let showVeto=false,frameTool=null;
+  // Timer
+  const tm={dur:0,left:0,end:0,run:false,
+    set(m){this.run=false;this.dur=m*60000;this.left=this.dur;this.draw();},
+    start(){if(this.run)return;this.end=Date.now()+this.left;this.run=true;this.draw();},
+    pause(){if(!this.run)return;this.left=Math.max(-5999000,this.end-Date.now());this.run=false;this.draw();},
+    toggle(){this.run?this.pause():this.start();},
+    add(ms){if(this.run)this.end+=ms;else this.left+=ms;this.dur=Math.max(60000,this.dur+ms);this.draw();},
+    now(){return this.run?this.end-Date.now():this.left;},
+    draw(){const n=this.now(),neg=n<0,a=Math.abs(Math.round(n/1000));$("tClock").textContent=(neg?"+":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");
+      $("tClock").className="tc"+(neg?" over":this.run?" run":"");$("tFill").style.width=Math.max(0,Math.min(100,n/this.dur*100||0))+"%";$("tPlay").textContent=this.run?"❚❚":"▶";}};
+  setInterval(()=>tm.run&&tm.draw(),250);
+  $("tPlay").onclick=$("tClock").onclick=()=>tm.toggle();$("tPlus").onclick=()=>tm.add(60000);$("tMinus").onclick=()=>tm.add(-60000);
+  $("tReset").onclick=()=>{const it=S.items[S.cur];tm.set(it?it.min:5);};
+  function go(i){
+    i=Math.max(-1,Math.min(S.items.length,i));S.cur=i;save();frameTool=null;showVeto=false;
+    const it=S.items[i];if(it){tm.set(it.min);}
+    if(P.ampel)try{$("ampFrame").contentWindow.postMessage({kmu:"reset"},location.origin);}catch(e){}
+    renderTop();scrollTo({top:0});
+  }
+  $("dPrev").onclick=()=>go(S.cur-1);$("dNext").onclick=()=>go(S.cur+1);$("dOv").onclick=()=>go(-1);
+  addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select"))return;if(e.key==="ArrowRight"||e.key==="PageDown")go(S.cur+1);if(e.key==="ArrowLeft"||e.key==="PageUp")go(S.cur-1);});
+  const ROWS=it=>it.tools.map(id=>toolById(id)).filter(Boolean);
+  function overview(){
+    const m=S.items.reduce((a,b)=>a+(b.min||0),0);
+    const box=document.createElement("div");box.className="ov";
+    box.innerHTML=`<h2>Agenda</h2><p class="muted" style="margin-top:-6px">Punkte können noch geändert, verschoben oder gelöscht werden.</p><ol class="ag-list" id="dItems"></ol>
+      <div class="nav" style="margin-top:0"><button class="btn small" id="dAdd" type="button">+ Agendapunkt</button><span class="sum">${m?"Gesamt: "+fmtMin(m):""}</span></div>`;
+    const ol=box.querySelector("#dItems");
+    S.items.forEach((it,i)=>{
+      const li=document.createElement("li");li.className="ag-row";
+      li.innerHTML=`<span class="n">${i+1}</span><input class="field t" maxlength="120" placeholder="Agendapunkt" value="${esc(it.title)}" aria-label="Agendapunkt ${i+1}">
+        <span class="min"><input class="field m" type="number" min="1" max="240" value="${it.min}" aria-label="Minuten"> <span>Min</span></span>
+        <span class="acts"><button class="ib up" type="button" aria-label="Nach oben" ${i===0?"disabled":""}>↑</button><button class="ib dn" type="button" aria-label="Nach unten" ${i===S.items.length-1?"disabled":""}>↓</button><button class="ib del" type="button" aria-label="Löschen">✕</button></span>
+        ${ROWS(it).length?`<span class="tools-mini">${ROWS(it).map(t=>`<span>${esc(t.name)}</span>`).join("")}</span>`:""}`;
+      li.querySelector(".t").oninput=e=>{it.title=e.target.value;save();};
+      li.querySelector(".m").oninput=e=>{it.min=Math.max(1,Math.min(240,parseInt(e.target.value,10)||1));save();};
+      li.querySelector(".up").onclick=()=>{[S.items[i-1],S.items[i]]=[S.items[i],S.items[i-1]];save();renderTop();};
+      li.querySelector(".dn").onclick=()=>{[S.items[i+1],S.items[i]]=[S.items[i],S.items[i+1]];save();renderTop();};
+      li.querySelector(".del").onclick=()=>{if(!confirm(`„${it.title||"Agendapunkt"}“ löschen?`))return;S.items.splice(i,1);save();renderTop();};
+      ol.append(li);
+    });
+    if(!S.items.length)ol.innerHTML=`<li class="muted">Noch keine Agendapunkte. Füge die Punkte hinzu, sobald die Agenda feststeht.</li>`;
+    box.querySelector("#dAdd").onclick=()=>{S.items.push({id:rid(),title:"",min:15,tools:[]});save();renderTop();const ins=$("dMain").querySelectorAll("input.t");ins[ins.length-1]?.focus();};
+    return box;
+  }
+  function toolCard(t){
+    const c=document.createElement("div");c.className="tcard c-"+t.color;
+    const pdf=t.art==="analog"?`pdf.html?f=${encodeURIComponent(t.vorlage||"pdf/"+t.id+".pdf")}&t=${encodeURIComponent(t.name)}`:"";
+    c.innerHTML=`<span class="ct">${esc(t.name)}</span>${(t.text||[t.kurz]).slice(0,2).map(p=>`<p>${esc(p)}</p>`).join("")}
+      <div class="row">${t.art==="digital"?`<button class="btn primary" type="button" data-open>Hier starten</button><a class="btn" href="${t.href}${LOCAL?"?local=1":""}" target="_blank" rel="noopener">Neuer Tab ↗</a>`:`<a class="btn" href="${pdf}" target="_blank" rel="noopener">PDF öffnen ↗</a>`}</div>`;
+    const o=c.querySelector("[data-open]");if(o)o.onclick=()=>{frameTool=t.id;renderTop();};
+    return c;
+  }
+  function renderTop(){
+    const main=$("dMain");main.innerHTML="";const i=S.cur,it=S.items[i];
+    $("tbox").hidden=!it;
+    if(i<0){$("dTitle").textContent=P.name||"Unser Meeting";$("dSub").textContent="Agenda";main.append(overview());$("dPrev").style.visibility="hidden";$("dOv").hidden=true;$("dNext").textContent=S.items.length?"Los geht’s →":"Weiter →";$("dNext").disabled=!S.items.length;return;}
+    $("dPrev").style.visibility="visible";$("dNext").disabled=false;$("dOv").hidden=false;
+    if(!it){$("dTitle").textContent="Geschafft!";$("dSub").textContent=P.name||"Meeting";
+      main.innerHTML=`<div class="endbox"><h2>Danke für das Meeting!</h2><p>Alle ${S.items.length} Agendapunkte sind durch.</p><ol>${S.items.map(x=>`<li>${esc(x.title)}</li>`).join("")}</ol><p class="muted">Tipp: Für offene Fragen eignet sich zum Abschluss der Parkplatz „Noch offen?“.</p></div>`;
+      $("dNext").textContent="Weiter →";$("dNext").disabled=true;return;}
+    $("dTitle").textContent=it.title||"Agendapunkt";$("dSub").textContent=`Punkt ${i+1} von ${S.items.length} · ${it.min} Min`;
+    $("dNext").textContent=i===S.items.length-1?"Abschließen →":"Nächster Punkt →";
+    if(showVeto){const v=document.createElement("div");v.className="veto";v.innerHTML=`<span>Veto! Jemand hat den Joker gezogen. Der Timer ist angehalten.</span><span><button class="btn small" style="background:#fff" type="button" id="vNext">Nächster Punkt</button> <button class="btn small" style="color:#fff;border-color:#fff" type="button" id="vGo">Weitermachen</button></span>`;main.append(v);
+      v.querySelector("#vNext").onclick=()=>go(S.cur+1);v.querySelector("#vGo").onclick=()=>{showVeto=false;renderTop();};}
+    const tools=ROWS(it);
+    if(frameTool){const t=toolById(frameTool);const f=document.createElement("div");f.className="frame";
+      f.innerHTML=`<div class="fbar"><b>${esc(t.name)}</b><button class="btn small" type="button">← Zurück zum Agendapunkt</button></div><iframe title="${esc(t.name)}" src="${t.href}${LOCAL?"?local=1":""}"></iframe>`;
+      f.querySelector("button").onclick=()=>{frameTool=null;renderTop();};main.append(f);return;}
+    if(!tools.length){const n=document.createElement("div");n.className="notool";n.textContent="Für diesen Punkt ist kein Werkzeug geplant. Einfach besprechen.";main.append(n);return;}
+    const g=document.createElement("div");g.className="tcards";tools.forEach(t=>g.append(toolCard(t)));main.append(g);
+  }
+  go(S.cur);
+}
+
+/* ================= Start ================= */
+const data=location.hash.length>1?dec(location.hash.slice(1)):null;
+if(VIEW==="material"&&data)matView(data);
+else if(VIEW==="tag"&&data)dayView(data);
+else planView();
+})();
+</script>
 </body>
 </html>
