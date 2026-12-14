@@ -328,6 +328,13 @@ footer .r{text-align:right}
     $("fReset").hidden=!active().length;$("fN").hidden=!k;$("fN").textContent=k;
     if(k&&window.kasten)window.kasten.open();
   }
+  // PDF direkt drucken: im unsichtbaren Rahmen laden und den Druckdialog öffnen, sonst im neuen Tab
+  function printPdf(url){
+    let f=document.getElementById("printFrame");if(f)f.remove();
+    f=document.createElement("iframe");f.id="printFrame";f.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+    f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){window.open(url,"_blank","noopener");}},300);
+    f.src=url;document.body.appendChild(f);
+  }
   // Pop-up
   const pop=$("pop");
   function open(id){
@@ -337,13 +344,14 @@ footer .r{text-align:right}
     const local=new URLSearchParams(location.search).get("local")==="1"?"?local=1":"";
     const act=t.soon?`<p><b>Dieses Werkzeug ist noch in Arbeit.</b></p><div class="pop-actions"><a class="btn" href="${t.href}">Zur Vorschau</a></div>`
       :t.art==="digital"?`<div class="pop-actions"><a class="btn primary" href="${t.href}${local}">Tool starten</a></div>`
-      :`<div class="pop-actions">${t.vorlage?`<a class="btn primary" href="${t.vorlage}" target="_blank" rel="noopener">PDF öffnen</a>`:`<a class="btn primary" href="pdf/${t.id}.pdf" target="_blank" rel="noopener">PDF öffnen</a>`}</div>`;
+      :`<div class="pop-actions"><a class="btn primary" href="${t.vorlage||`pdf/${t.id}.pdf`}" target="_blank" rel="noopener">PDF öffnen</a><button class="btn" type="button" data-print="${t.vorlage||`pdf/${t.id}.pdf`}">Drucken</button></div>`;
     $("popIn").innerHTML=`<button class="x" type="button" aria-label="Schließen">×</button>
       <div class="c-${t.color}"><h2 class="ct" id="popTitle">${esc(t.name)}</h2></div>
       <div class="ca">${t.soon?"Digital · in Arbeit":t.art==="digital"?"Digitales Werkzeug":"Analoges Werkzeug"}</div>
       ${(t.text||[t.kurz]).map(p=>`<p>${esc(p)}</p>`).join("")}
       ${rows?`<table class="sb"><caption hidden>Steckbrief</caption>${rows}</table>`:""}${act}`;
     $("popIn").querySelector(".x").onclick=()=>pop.close();
+    const pb=$("popIn").querySelector("[data-print]");if(pb)pb.onclick=()=>printPdf(pb.dataset.print);
     pop.showModal();$("popIn").scrollTop=0;
     history.replaceState(null,"","#"+t.id);
   }
