@@ -294,7 +294,8 @@ footer .r{text-align:right}
   document.getElementById("close").addEventListener("click",()=>{set(false);box.focus();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&P.classList.contains("is-open")){set(false);box.focus();}});
   if(new URLSearchParams(location.search).get("local")==="1"){}
-  set(ss.get(),true);
+  set(false,true); // Startseite beginnt immer mit geschlossenem Kasten (Pawlin)
+  addEventListener("pageshow",e=>{if(e.persisted)set(false,true);});
   window.kasten={open:()=>{if(!P.classList.contains("is-open"))set(true);}};
 })();
 </script>
