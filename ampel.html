@@ -457,10 +457,14 @@ body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
 
 /* Ausrufe-/Fragezeichen wie auf der Startseite, leicht überlappend an der leuchtenden Lampe */
 .ampel{container-type:size}
-.amark{position:absolute;left:60%;width:0;font-family:"Open Sans",sans-serif;font-weight:800;font-size:22cqh;line-height:1;pointer-events:none;transform:translateY(-50%) rotate(14.57deg);transform-origin:0 50%;transition:top .4s,color .4s;white-space:nowrap}
+.amark{position:absolute;left:73%;width:0;font-family:"Open Sans",sans-serif;font-weight:800;font-size:22cqh;line-height:1;pointer-events:none;transform:translateY(-50%) rotate(14.57deg);transform-origin:0 50%;transition:top .4s,color .4s;white-space:nowrap}
 .ampel[data-l="r"] .amark{top:22%;color:#DE5A27}.ampel[data-l="r"] .amark::before{content:"!"}
 .ampel[data-l="y"] .amark{top:48%;color:#E66FA8}.ampel[data-l="y"] .amark::before{content:"?"}
 .ampel[data-l="g"] .amark{top:73%;color:#E66FA8}.ampel[data-l="g"] .amark::before{content:"!"}
+.amark::after{position:absolute;left:.48em;top:-.28em;font-size:.48em;transform:rotate(-22deg)}
+.ampel[data-l="r"] .amark::after{content:"!";color:#E66FA8;left:.62em;top:-.1em}
+.ampel[data-l="y"] .amark::after{content:"?";color:#DE5A27;left:.62em}
+.ampel[data-l="g"] .amark::after{content:"!";color:#DE5A27}
 .ampel.veto .amark{display:none}
 </style>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
