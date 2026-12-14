@@ -423,7 +423,7 @@ body.full .amp-stage .ampel i{width:clamp(80px,20vh,200px)}
 @media (max-width:820px){.tm-top{flex-direction:column;padding-right:16px}.tm-tools{width:100%;justify-content:flex-start;padding-left:16px}.amp-stage,.amp-off{flex-direction:column;text-align:center}.tm-full{position:static;align-self:center;margin-bottom:16px}}
 /* Eingebettet im Planungstool */
 body.embed{background:transparent}
-body.embed .tm-top .hero,body.embed #hTimer,body.embed .tm-full,body.embed .tm-settings{display:none!important}
+body.embed .tm-top .hero,body.embed #hTimer,body.embed .tm-full,body.embed .tm-settings,body.embed #vJoin{display:none!important}
 body.embed #tm{min-height:100vh}
 body.embed .tm-top{padding:10px;justify-content:center}
 body.embed .tm-tools{justify-content:center;width:100%;padding:0}
@@ -437,6 +437,8 @@ body.embed .amp-stage .ampel-text{font-size:clamp(1.4rem,2.4vw,2.2rem)}
 body.embed .vetobox h2{font-size:1.3rem}
 </style>
 <link rel="stylesheet" href="lib/cd.css">
+<style>html.embed body{background:transparent}html.embed #vp .p-head .bars{display:none}html.embed #vp .p-head{justify-content:flex-end;padding-top:6px}html.embed #vp .p-body>div.muted:has(#vpTime){display:none!important}</style>
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
 </head>
 <body style="--tool:var(--gruen)">
 <section id="tm">
@@ -671,6 +673,8 @@ function startHost(){
     if(params.get("joker")==="1"&&!V.on)V.joker=true;
     $("bVetoNext").addEventListener("click",()=>parent.postMessage({kmu:"next"},location.origin));
     let lastVeto=null;setInterval(()=>{const a=V.veto&&V.veto.at;if(a&&a!==lastVeto){lastVeto=a;parent.postMessage({kmu:"veto"},location.origin);}},400);
+    // Code der Ampel an die Beamer-Ansicht melden, damit die Handys der Meeting-Ansicht sie aufklappen können
+    let lastInfo="";setInterval(()=>{const i=JSON.stringify({on:V.on,code:V.on?V.code:null,b:V.broker|0});if(i!==lastInfo){lastInfo=i;parent.postMessage({kmu:"ampel",...JSON.parse(i)},location.origin);}},700);
     addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.kmu==="reset"&&V.on){V.veto=null;resetAmpel();}});
   }
   TM.onChange=()=>{if(V.on){clearTimeout(pubTimer);pubTimer=setTimeout(publish,80);}};
