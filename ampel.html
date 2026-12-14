@@ -691,7 +691,7 @@ function startHost(){
     $("bVetoNext").addEventListener("click",()=>parent.postMessage({kmu:"next"},location.origin));
     let lastVeto=null;setInterval(()=>{const a=V.veto&&V.veto.at;if(a&&a!==lastVeto){lastVeto=a;parent.postMessage({kmu:"veto"},location.origin);}},400);
     // Code der Ampel an die Beamer-Ansicht melden, damit die Handys der Meeting-Ansicht sie aufklappen können
-    let lastInfo="";setInterval(()=>{const i=JSON.stringify({on:V.on,code:V.on?V.code:null,b:V.broker|0});if(i!==lastInfo){lastInfo=i;parent.postMessage({kmu:"ampel",...JSON.parse(i)},location.origin);}},700);
+    let lastInfo="";setInterval(()=>{const i=JSON.stringify({on:V.on,code:V.on?V.code:null,b:V.broker|0,l:V.on?(V.veto?"x":level()):null});if(i!==lastInfo){lastInfo=i;parent.postMessage({kmu:"ampel",...JSON.parse(i)},location.origin);}},700);
     addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.kmu==="reset"&&V.on){V.veto=null;resetAmpel();}});
   }
   TM.onChange=()=>{if(V.on){clearTimeout(pubTimer);pubTimer=setTimeout(publish,80);}};
