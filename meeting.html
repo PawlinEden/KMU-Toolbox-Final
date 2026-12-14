@@ -73,6 +73,8 @@ h1,h2,h3{font-family:var(--head);font-weight:900;line-height:1.15;margin:0}
 .sum{font-weight:700}
 @media (max-width:620px){.ag-row{grid-template-columns:28px 1fr;}.ag-row .min,.ag-row .acts{grid-column:2}}
 .paste{margin-top:12px}
+.codeform{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:16px}
+.paste summary{cursor:pointer;font-weight:700;color:var(--ink-2)}
 .paste textarea{min-height:120px;resize:vertical}
 /* Tools pro Agendapunkt */
 .tp{border-top:2px solid var(--creme-2);padding:14px 0}
@@ -200,11 +202,14 @@ table.ag th{background:#fbe3ee;font-size:.85rem}
         <button class="opt" type="button" data-v="vorort"><b>Beim Termin festlegen</b><span>Das Meeting startet mit der Agendafindung vor Ort</span></button>
       </div>
       <div id="vorabBox" hidden>
-        <p style="margin-top:14px">Starte die Agendafindung und schick den Link an alle. Wenn die Fragen gesammelt sind, kopierst du dort die Liste mit „Als Text kopieren“ und fügst sie hier ein. Du kannst die Punkte auch später nachtragen.</p>
+        <p style="margin-top:14px">Starte die Agendafindung und schick den Link an alle. Wenn die Fragen gesammelt sind, gib hier den Code der Runde ein. Die Fragen werden dann als Agendapunkte übernommen. Du kannst das auch später machen.</p>
         <a class="btn" id="vorabLink" href="agenda.html" target="_blank" rel="noopener">Agendafindung im Voraus starten ↗</a>
-        <label class="paste" style="display:flex;flex-direction:column;gap:6px;font-weight:700">Ergebnis der Agendafindung einfügen (optional)
+        <form class="codeform" id="codeForm"><label style="display:flex;flex-direction:column;gap:6px;font-weight:700">Code der Runde<input class="field" id="pCode" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.15em;max-width:12em"></label><button class="btn primary" type="submit" id="pCodeGo">Fragen laden</button></form>
+        <p class="muted" id="codeState" aria-live="polite"></p>
+        <details class="paste"><summary>Oder Ergebnis als Text einfügen</summary>
+        <label style="display:flex;flex-direction:column;gap:6px;font-weight:700;margin-top:8px">Text aus „Als Text kopieren“
           <textarea class="field" id="pPaste" placeholder="1. Wie planen wir den Urlaub?&#10;2. Was machen wir mit dem neuen Drucker?"></textarea></label>
-        <button class="btn small" id="pPasteGo" type="button" style="margin-top:8px">Als Agendapunkte übernehmen</button>
+        <button class="btn small" id="pPasteGo" type="button" style="margin-top:8px">Als Agendapunkte übernehmen</button></details>
       </div>
       <p class="muted" id="vorortHint" hidden style="margin-top:14px">Der erste Punkt am Termin ist die Agendafindung vor Ort. Danach kannst du die gefundenen Punkte in der Beamer-Ansicht direkt eintragen. Hier kannst du schon Punkte vormerken, die sicher drankommen.</p>
     </div>
@@ -271,6 +276,7 @@ table.ag th{background:#fbe3ee;font-size:.85rem}
   </div>
 </section>
 
+<script src="lib/mqtt.min.js"></script>
 <script src="lib/tools.js"></script>
 <script>
 (function(){
@@ -328,6 +334,19 @@ function planView(){
     // erste Zeile ohne Nummer ist oft der Titel der Sitzung
     items.forEach(t=>P.items.push({id:rid(),title:t.slice(0,120),min:15,tools:[]}));
     $("pPaste").value="";save();render();toast(items.length+" Agendapunkte übernommen");
+  };
+  // Fragen einer Agendafindung (Version 2) per Code laden: erst aus diesem Browser, sonst vom Live-Server
+  $("codeForm").onsubmit=async e=>{
+    e.preventDefault();const code=$("pCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(code.length!==5)return toast("Der Code hat 5 Zeichen.");
+    $("pCodeGo").disabled=true;$("codeState").textContent="Fragen werden geladen …";
+    const res=await loadAgenda(code);$("pCodeGo").disabled=false;
+    if(!res.list.length){$("codeState").textContent="Unter diesem Code wurden keine Fragen gefunden. Stimmt der Code?";return;}
+    const have=new Set(P.items.map(i=>i.src).filter(Boolean));let n=0;
+    res.list.forEach(q=>{if(have.has(code+":"+q.id))return;P.items.push({id:rid(),title:q.text.slice(0,120),min:15,tools:[],src:code+":"+q.id,note:q.note||""});n++;});
+    if(res.title&&!P.name){P.name=res.title;$("pName").value=res.title;}
+    P.agCode=code;save();render();
+    $("codeState").textContent=n?`${n} ${n===1?"Frage":"Fragen"} übernommen${res.ranked?", in der Reihenfolge des Rankings":""}. Im nächsten Schritt trägst du die Zeiten ein.`:"Alle Fragen dieser Runde sind schon übernommen.";
   };
   // Schritt 3
   $("pAdd").onclick=()=>{P.items.push({id:rid(),title:"",min:15,tools:[]});save();render();setTimeout(()=>{const ins=$("pItems").querySelectorAll("input.t");ins[ins.length-1]?.focus();},30);};
@@ -415,6 +434,36 @@ function planView(){
     if(step===3)renderItems();if(step===4)renderTools();if(step===5)renderLinks();
   }
   render();
+}
+
+
+/* Agendafindung Version 2 auslesen (gleiche Themen wie agenda.html) */
+function loadAgenda(code){
+  const APP="kmu-toolbox/agendafindung/v2/"+code+"/";
+  const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+  const Q={};let meta=null;
+  const take=(sub,m)=>{if(!m||typeof m!=="object")return;
+    if(sub.startsWith("q/")&&typeof m.id==="string"&&typeof m.text==="string"){if(!Q[m.id]||(Q[m.id].t||0)<(m.t||0))Q[m.id]=m;}
+    if(sub==="meta"&&m.v===2&&(!meta||(m.t||0)>=(meta.t||0)))meta=m;};
+  // was dieser Browser schon kennt
+  Object.values(get("aw2:q:"+code)||{}).forEach(q=>take("q/"+q.id,q));const lm=get("aw2:meta:"+code);if(lm)take("meta",lm);
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("ret:"+APP))take(k.slice(4+APP.length),get(k));}
+  const finish=()=>{const all=Object.values(Q).filter(q=>!q.deleted&&!q.into);
+    const order=(meta&&Array.isArray(meta.order))?meta.order:[];const ranked=order.length>0;
+    all.sort((a,b)=>{const ia=order.indexOf(a.id),ib=order.indexOf(b.id);if(ranked&&(ia>=0||ib>=0))return (ia<0?1e9:ia)-(ib<0?1e9:ib);return (a.c||a.t)-(b.c||b.t);});
+    return{list:all,title:meta&&meta.title||"",ranked};};
+  if(LOCAL||typeof mqtt==="undefined")return Promise.resolve(finish());
+  return new Promise(res=>{
+    let i=0;const next=()=>{
+      if(i>=BROKERS.length)return res(finish());
+      const c=mqtt.connect(BROKERS[i++],{clientId:"mp_"+Math.random().toString(36).slice(2,10),clean:true,reconnectPeriod:0,connectTimeout:6000});
+      let got=false,done=false;const stop=ok=>{if(done)return;done=true;try{c.end(true);}catch(e){}if(ok||i>=BROKERS.length)res(finish());else next();};
+      c.on("connect",()=>{c.subscribe([APP+"q/+",APP+"meta"],{qos:1});setTimeout(()=>stop(got),2500);});
+      c.on("message",(t,buf)=>{if(!buf.length)return;try{take(t.slice(APP.length),JSON.parse(buf.toString()));got=true;}catch(e){}});
+      c.on("error",()=>stop(false));setTimeout(()=>stop(got),9000);
+    };next();
+  });
 }
 
 /* ================= Material ================= */
