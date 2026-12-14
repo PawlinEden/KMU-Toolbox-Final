@@ -570,7 +570,7 @@ function showStart(){
 
 /* ================== Beamer ================== */
 function newState(code){
-  return {v:1,code,round:rid(6),broker:0,question:"Welche Begriffe fallen euch ein?",visible:true,perPerson:3,showQr:true,showTimer:true,
+  return {v:1,code,round:rid(6),broker:0,question:"Welche Begriffe fallen euch ein?",visible:true,perPerson:0,showQr:true,showTimer:true,
     words:{},hidden:{},separate:{},merged:{},used:{},people:{},receipts:{},topics:[],topicOf:{},topicPos:{},timer:newTimer()};
 }
 function hydrateState(S,code){
