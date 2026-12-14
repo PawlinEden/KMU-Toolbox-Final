@@ -4,7 +4,7 @@ const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs"), vm = require("vm");
 const root = path.resolve(__dirname, "..");
 const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(root, "lib/tools.js"), "utf8"), ctx);
-const tools = ctx.window.TOOLBOX.tools.filter(t => t.art === "analog");
+const tools = ctx.window.TOOLBOX.tools.filter(t => t.art === "analog" && !t.vorlage);
 (async () => {
   fs.mkdirSync(path.join(root, "pdf"), { recursive: true });
   const browser = await chromium.launch();

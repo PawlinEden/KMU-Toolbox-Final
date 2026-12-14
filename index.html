@@ -337,7 +337,7 @@ footer .r{text-align:right}
     const local=new URLSearchParams(location.search).get("local")==="1"?"?local=1":"";
     const act=t.soon?`<p><b>Dieses Werkzeug ist noch in Arbeit.</b></p><div class="pop-actions"><a class="btn" href="${t.href}">Zur Vorschau</a></div>`
       :t.art==="digital"?`<div class="pop-actions"><a class="btn primary" href="${t.href}${local}">Tool starten</a></div>`
-      :`<div class="pop-actions">${t.vorlage?`<a class="btn primary" href="${t.vorlage}" target="_blank" rel="noopener">Vorlage öffnen (PDF)</a><a class="btn" href="pdf/${t.id}.pdf" target="_blank" rel="noopener">Steckbrief öffnen (PDF)</a>`:`<a class="btn primary" href="pdf/${t.id}.pdf" target="_blank" rel="noopener">PDF öffnen</a>`}</div>`;
+      :`<div class="pop-actions">${t.vorlage?`<a class="btn primary" href="${t.vorlage}" target="_blank" rel="noopener">PDF öffnen</a>`:`<a class="btn primary" href="pdf/${t.id}.pdf" target="_blank" rel="noopener">PDF öffnen</a>`}</div>`;
     $("popIn").innerHTML=`<button class="x" type="button" aria-label="Schließen">×</button>
       <div class="c-${t.color}"><h2 class="ct" id="popTitle">${esc(t.name)}</h2></div>
       <div class="ca">${t.soon?"Digital · in Arbeit":t.art==="digital"?"Digitales Werkzeug":"Analoges Werkzeug"}</div>
