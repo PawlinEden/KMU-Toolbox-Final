@@ -461,9 +461,9 @@ body.embed .amp-off .ampel{height:clamp(140px,28vh,280px)}
 .ampel[data-l="r"] .amark{top:22%;color:#DE5A27}.ampel[data-l="r"] .amark::before{content:"!"}
 .ampel[data-l="y"] .amark{top:48%;color:#E66FA8}.ampel[data-l="y"] .amark::before{content:"?"}
 .ampel[data-l="g"] .amark{top:73%;color:#E66FA8}.ampel[data-l="g"] .amark::before{content:"!"}
-.amark::after{position:absolute;left:.48em;top:-.28em;font-size:.48em;transform:rotate(-22deg)}
-.ampel[data-l="r"] .amark::after{content:"!";color:#E66FA8;left:.62em;top:-.1em}
-.ampel[data-l="y"] .amark::after{content:"?";color:#DE5A27;left:.62em}
+.amark::after{position:absolute;left:-2.4em;top:.75em;font-size:.5em;transform:rotate(-32deg)}
+.ampel[data-l="r"] .amark::after{content:"!";color:#E66FA8}
+.ampel[data-l="y"] .amark::after{content:"?";color:#DE5A27}
 .ampel[data-l="g"] .amark::after{content:"!";color:#DE5A27}
 .ampel.veto .amark{display:none}
 </style>
@@ -647,7 +647,7 @@ function startHost(){
   function scalePos(){const k=counts();if(!k.total)return 0;const x=k.total;let z=0;for(let i=0;i<k.y;i++)z+=0.5/x;for(let i=0;i<k.r;i++)z+=1/x;return Math.min(1,z);}
   function publicState(){
     if(!V.on)return{v:1,off:true,t:Date.now()};
-    const T=TM.T;return{v:1,round:V.round,veto:!!V.veto,joker:V.joker,level:level(),pos:Math.round(scalePos()*1000)/1000,timer:{duration:T.duration,remaining:T.remaining,endsAt:T.endsAt},t:Date.now()};
+    const T=TM.T;return{v:1,round:V.round,veto:!!V.veto,joker:V.joker,level:level(),pos:Math.round(scalePos()*1000)/1000,total:counts().total,timer:{duration:T.duration,remaining:T.remaining,endsAt:T.endsAt},t:Date.now()};
   }
   function publish(){if(conn)conn.pub("state",publicState(),true);}
   function changed(){save();render();clearTimeout(pubTimer);pubTimer=setTimeout(publish,80);}
@@ -721,10 +721,21 @@ function startPhone(code,brokerIdx){
   const saveMine=()=>store.set(mineKey,mine);
   const send=obj=>{if(conn&&connected)conn.pub("in",{pid,...obj});};
   const beat=()=>{if(st&&!st.off)send({t:"vote",round:st.round,c:mine.round===st.round?mine.c||null:null});};
-  function choose(c){mine={...mine,round:st.round,c:c==="g"?null:c};saveMine();beat();render();}
+  function choose(c){
+    const val=k=>k==="r"?1:k==="y"?0.5:0,prev=(mine.round===st.round?mine.c:null)||"g";
+    mine={...mine,round:st.round,c:c==="g"?null:c};saveMine();beat();
+    // sofort lokal anzeigen, bis der Beamer bestätigt
+    if(st.total){optPos=Math.max(0,Math.min(1,(+st.pos||0)+(val(c)-val(prev))/st.total));optUntil=Date.now()+2500;}
+    render();}
+  let optPos=null,optUntil=0,lastSig="",lastPos=0;
   function joker(){if(mine.joker||!st||st.off)return;if(!connected){alert("Gerade keine Verbindung. Bitte gleich nochmal versuchen.");return;}if(!confirm("Joker ziehen? Das Thema wird sofort gestoppt. Du hast nur einen Joker."))return;mine={...mine,joker:Date.now()};saveMine();send({t:"joker"});render();}
   function render(){
     const body=$("vpBody");
+    const showPos=()=>{const p=optPos!=null&&Date.now()<optUntil?optPos:(+((st&&st.pos)||0));return p;};
+    if(st&&!st.off){const c0=(mine.round===st.round?mine.c:null)||"g";const sig=JSON.stringify([st.round,st.joker,st.veto,c0,!!mine.joker,!!st.timer]);
+      const mk=body.querySelector(".phone-scale .scale-mark");
+      if(sig===lastSig&&mk){lastPos=showPos();mk.style.left=(lastPos*100)+"%";tick();return;}
+      lastSig=sig;}else lastSig="";
     if(!st){body.replaceChildren(el("div",{class:"wait"},el("b",{text:"Einen Moment"}),"Verbindung zum Beamer wird aufgebaut."));return;}
     if(st.off){body.replaceChildren(el("div",{class:"wait"},el("b",{text:"Die Stimmungsampel ist gerade aus"}),"Sobald die Moderation sie einschaltet, kannst du hier abstimmen."));return;}
     const kids=[];
@@ -736,17 +747,18 @@ function startPhone(code,brokerIdx){
       el("div",{class:"vbtns"},opt("r","Reicht mir","Ich möchte zum nächsten Thema"),opt("y","Bald abschließen","Langsam zum Ende kommen"),opt("g","Weiter so","Das Thema ist mir noch wichtig")),
       !st.joker?null:el("button",{class:"jk"+(used?" used":""),type:"button",disabled:used,onclick:joker},el("i"),el("span",null,used?"Joker gezogen":"Joker: Veto",el("small",{text:used?"Du hast deinen Joker verbraucht.":"Stoppt das Thema sofort. Nur einmal pro Person."}))),
       st.veto?el("div",{class:"vcard",style:"border:3px solid #111;text-align:center"},el("b",{text:"Veto! Ein Joker wurde gezogen."})):null,
-      el("div",{class:"scale phone-scale"},el("div",{class:"scale-bar"}),el("div",{class:"scale-mark",style:`left:${(+st.pos||0)*100}%`})),
+      el("div",{class:"scale phone-scale"},el("div",{class:"scale-bar"}),el("div",{class:"scale-mark",style:`left:${lastPos*100}%`})),
       el("div",{class:"muted",style:"text-align:center;font-size:.85rem;margin-top:-4px",text:"So steht die Runde gerade"}),
       el("p",{class:"muted",style:"margin:0",text:"Anonym: Am Beamer sieht man nur die Ampel, keine Namen. Du stehst automatisch auf Grün und kannst jederzeit auf Gelb oder Rot umschalten."}));
     body.replaceChildren(...kids.filter(Boolean));tick();
+    const mk=body.querySelector(".phone-scale .scale-mark");if(mk){const p=showPos();lastPos=p;requestAnimationFrame(()=>requestAnimationFrame(()=>{mk.style.left=(p*100)+"%";}));}
   }
   function tick(){const t=st&&st.timer,e=$("vpTime");if(!t||!e)return;const n=Math.max(0,t.endsAt?Math.ceil((t.endsAt-Date.now())/1000):Math.ceil(t.remaining));e.textContent=fmt(n);}
   render();setInterval(tick,500);setInterval(beat,BEAT);
   conn=connect(code,brokerIdx,(sub,m)=>{
     if(sub!=="state"||!m||typeof m!=="object"||m.v!==1)return;
     if(st&&m.t&&st.t&&m.t<st.t)return;
-    const roundChanged=!st||st.round!==m.round;st=m;render();if(roundChanged)beat();
+    const roundChanged=!st||st.round!==m.round;st=m;if(optPos!=null&&Math.abs((+m.pos||0)-optPos)<0.02)optPos=null;render();if(roundChanged)beat();
   },s=>{connected=s==="on";setStatus("vpStatus",s,connected?"live":s==="err"?"offline":"verbinde…");if(connected){send({t:"hello"});beat();}});
   conn.subscribe("state");
 }
