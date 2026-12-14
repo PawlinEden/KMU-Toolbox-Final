@@ -146,6 +146,19 @@ table.ag th{background:#fbe3ee;font-size:.85rem}
 .ov .ag-row{background:var(--creme)}
 .ov .tools-mini{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;font-size:.82rem}
 .ov .tools-mini span{background:#fff;border-radius:999px;padding:.1em .7em}
+.ov-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.ov-head h2{margin:0}
+.ag-read{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:0}
+.ag-read li{display:grid;grid-template-columns:48px 1fr auto;gap:4px 14px;align-items:baseline;padding:14px 4px;border-top:2px solid var(--creme-2)}
+.ag-read li:first-child{border-top:0}
+.ag-read .n{font-family:var(--head);font-weight:900;color:var(--orange);font-size:1.8rem;text-align:center}
+.ag-read .t{font-family:var(--head);font-weight:900;font-size:clamp(1.3rem,2.2vw,1.9rem);line-height:1.15}
+.ag-read .m{font-weight:700;color:var(--ink-2);font-size:1.1rem;white-space:nowrap}
+.ag-read .tl{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}
+.ag-read .tl span{border:2px solid var(--c);border-radius:999px;padding:.1em .75em;font-weight:700;font-size:.9rem}
+.ov .ed-tools{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}
+.ov .ed-tools .tchip{font-size:.8rem;padding:.2em .7em}
+.ov .ed-tools .tchip:not([aria-pressed="true"]){border-style:dashed;opacity:.65}
 .tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .tcard{background:#fff;border-radius:8px;padding:0 20px 18px;overflow:hidden;display:flex;flex-direction:column;gap:8px}
 .tcard .ct{align-self:flex-start;margin:16px 0 4px -26px;background:var(--c);color:var(--tc,#fff);font-family:var(--head);font-weight:900;font-size:1.4rem;padding:.25em .9em .3em 26px;transform:rotate(-3deg);transform-origin:0 100%}
@@ -535,7 +548,7 @@ function dayView(P0){
   $("tPlay").onclick=$("tClock").onclick=()=>tm.toggle();$("tPlus").onclick=()=>tm.add(60000);$("tMinus").onclick=()=>tm.add(-60000);
   $("tReset").onclick=()=>{const it=S.items[S.cur];tm.set(it?it.min:5);};
   function go(i){
-    i=Math.max(-1,Math.min(S.items.length,i));S.cur=i;save();frameTool=null;showVeto=false;
+    i=Math.max(-1,Math.min(S.items.length,i));S.cur=i;save();frameTool=null;showVeto=false;editing=false;
     const it=S.items[i];if(it){tm.set(it.min);}
     if(P.ampel)try{$("ampFrame").contentWindow.postMessage({kmu:"reset"},location.origin);}catch(e){}
     renderTop();scrollTo({top:0});
@@ -543,26 +556,40 @@ function dayView(P0){
   $("dPrev").onclick=()=>go(S.cur-1);$("dNext").onclick=()=>go(S.cur+1);$("dOv").onclick=()=>go(-1);
   addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select"))return;if(e.key==="ArrowRight"||e.key==="PageDown")go(S.cur+1);if(e.key==="ArrowLeft"||e.key==="PageUp")go(S.cur-1);});
   const ROWS=it=>it.tools.map(id=>toolById(id)).filter(Boolean);
+  let editing=false;
+  const ALLT=T.tools.filter(t=>t.id!=="agendafindung"&&t.id!=="stimmungsampel");
   function overview(){
     const m=S.items.reduce((a,b)=>a+(b.min||0),0);
     const box=document.createElement("div");box.className="ov";
-    box.innerHTML=`<h2>Agenda</h2><p class="muted" style="margin-top:-6px">Punkte können noch geändert, verschoben oder gelöscht werden.</p><ol class="ag-list" id="dItems"></ol>
-      <div class="nav" style="margin-top:0"><button class="btn small" id="dAdd" type="button">+ Agendapunkt</button><span class="sum">${m?"Gesamt: "+fmtMin(m):""}</span></div>`;
+    box.innerHTML=`<div class="ov-head"><h2>Agenda</h2><button class="btn small${editing?" primary":""}" id="dEdit" type="button">${editing?"✓ Fertig":"✎ Bearbeiten"}</button></div><ol class="${editing?"ag-list":"ag-read"}" id="dItems"></ol>
+      <div class="nav" style="margin-top:0">${editing?`<button class="btn small" id="dAdd" type="button">+ Agendapunkt</button>`:"<span></span>"}<span class="sum">${m?"Gesamt: "+fmtMin(m):""}</span></div>`;
+    box.querySelector("#dEdit").onclick=()=>{editing=!editing;S.items.forEach(x=>{if(!(x.title||"").trim())x.title="Agendapunkt";});save();renderTop();};
     const ol=box.querySelector("#dItems");
+    if(!editing){
+      S.items.forEach((it,i)=>{const li=document.createElement("li");
+        li.innerHTML=`<span class="n">${i+1}</span><span class="t">${esc(it.title||"Agendapunkt")}</span><span class="m">${it.min} Min</span>${ROWS(it).length?`<span class="tl">${ROWS(it).map(t=>`<span class="c-${t.color}">${esc(t.name)}</span>`).join("")}</span>`:""}`;
+        ol.append(li);});
+      if(!S.items.length)ol.innerHTML=`<li class="muted" style="display:block">Noch keine Agendapunkte. Über „Bearbeiten“ kannst du welche hinzufügen.</li>`;
+      return box;
+    }
     S.items.forEach((it,i)=>{
       const li=document.createElement("li");li.className="ag-row";
       li.innerHTML=`<span class="n">${i+1}</span><input class="field t" maxlength="120" placeholder="Agendapunkt" value="${esc(it.title)}" aria-label="Agendapunkt ${i+1}">
         <span class="min"><input class="field m" type="number" min="1" max="240" value="${it.min}" aria-label="Minuten"> <span>Min</span></span>
         <span class="acts"><button class="ib up" type="button" aria-label="Nach oben" ${i===0?"disabled":""}>↑</button><button class="ib dn" type="button" aria-label="Nach unten" ${i===S.items.length-1?"disabled":""}>↓</button><button class="ib del" type="button" aria-label="Löschen">✕</button></span>
-        ${ROWS(it).length?`<span class="tools-mini">${ROWS(it).map(t=>`<span>${esc(t.name)}</span>`).join("")}</span>`:""}`;
+        <span class="ed-tools"></span>`;
+      const et=li.querySelector(".ed-tools");
+      [...it.tools.map(toolById).filter(Boolean),...ALLT.filter(t=>!it.tools.includes(t.id))].forEach(t=>{
+        const on=it.tools.includes(t.id);const c=document.createElement("button");c.type="button";c.className="tchip c-"+t.color;c.setAttribute("aria-pressed",String(on));c.textContent=(on?"✓ ":"+ ")+t.name;
+        c.onclick=()=>{it.tools=on?it.tools.filter(x=>x!==t.id):[...it.tools,t.id];save();renderTop();};et.append(c);});
       li.querySelector(".t").oninput=e=>{it.title=e.target.value;save();};
-      li.querySelector(".m").oninput=e=>{it.min=Math.max(1,Math.min(240,parseInt(e.target.value,10)||1));save();};
+      li.querySelector(".m").oninput=e=>{it.min=Math.max(1,Math.min(240,parseInt(e.target.value,10)||1));save();box.querySelector(".sum").textContent="Gesamt: "+fmtMin(S.items.reduce((a,b)=>a+(b.min||0),0));};
       li.querySelector(".up").onclick=()=>{[S.items[i-1],S.items[i]]=[S.items[i],S.items[i-1]];save();renderTop();};
       li.querySelector(".dn").onclick=()=>{[S.items[i+1],S.items[i]]=[S.items[i],S.items[i+1]];save();renderTop();};
       li.querySelector(".del").onclick=()=>{if(!confirm(`„${it.title||"Agendapunkt"}“ löschen?`))return;S.items.splice(i,1);save();renderTop();};
       ol.append(li);
     });
-    if(!S.items.length)ol.innerHTML=`<li class="muted">Noch keine Agendapunkte. Füge die Punkte hinzu, sobald die Agenda feststeht.</li>`;
+    if(!S.items.length)ol.innerHTML=`<li class="muted">Noch keine Agendapunkte.</li>`;
     box.querySelector("#dAdd").onclick=()=>{S.items.push({id:rid(),title:"",min:15,tools:[]});save();renderTop();const ins=$("dMain").querySelectorAll("input.t");ins[ins.length-1]?.focus();};
     return box;
   }
