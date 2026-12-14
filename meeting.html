@@ -165,7 +165,12 @@ table.ag th{background:#fbe3ee;font-size:.85rem}
 .tcard p{margin:0;line-height:1.5}
 .tcard .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 .notool{background:#fff;border-radius:8px;padding:28px;font-size:1.2rem}
-.frame{flex:1;display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;min-height:60vh}
+.frame{flex:1;display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;min-height:calc(100vh - 230px)}
+.frame .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.frame .tabs button{border:2px solid var(--c);background:#fff;border-radius:999px;padding:.2em .8em;font-weight:700;cursor:pointer}
+.frame .tabs button[aria-pressed="true"]{background:var(--c);color:var(--tc,#fff)}
+.frame iframe[hidden]{display:none}
+.tcards.small{margin-top:14px}
 .frame .fbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:var(--creme-2)}
 .frame iframe{flex:1;border:0;width:100%}
 .veto{background:var(--ink);color:#fff;border-radius:8px;padding:14px 18px;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -531,7 +536,7 @@ function dayView(P0){
   // Stimmungsampel daneben
   if(P.ampel){$("dSide").hidden=false;$("ampFrame").src=`ampel.html?embed=1&people=${encodeURIComponent(P.people||"")}${P.joker?"&joker=1":""}${LOCAL?"&local=1":""}`;}
   addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;
-    if(e.data.kmu==="veto"){tm.pause();showVeto=true;renderTop();}
+    if(e.data.kmu==="veto"){tm.pause();showVeto=true;vetoBanner();}
     if(e.data.kmu==="next"){showVeto=false;go(S.cur+1);}});
   let showVeto=false,frameTool=null;
   // Timer
@@ -611,14 +616,35 @@ function dayView(P0){
       $("dNext").textContent="Weiter →";$("dNext").disabled=true;return;}
     $("dTitle").textContent=it.title||"Agendapunkt";$("dSub").textContent=`Punkt ${i+1} von ${S.items.length} · ${it.min} Min`;
     $("dNext").textContent=i===S.items.length-1?"Abschließen →":"Nächster Punkt →";
-    if(showVeto){const v=document.createElement("div");v.className="veto";v.innerHTML=`<span>Veto! Jemand hat den Joker gezogen. Der Timer ist angehalten.</span><span><button class="btn small" style="background:#fff" type="button" id="vNext">Nächster Punkt</button> <button class="btn small" style="color:#fff;border-color:#fff" type="button" id="vGo">Weitermachen</button></span>`;main.append(v);
-      v.querySelector("#vNext").onclick=()=>go(S.cur+1);v.querySelector("#vGo").onclick=()=>{showVeto=false;renderTop();};}
-    const tools=ROWS(it);
-    if(frameTool){const t=toolById(frameTool);const f=document.createElement("div");f.className="frame";
-      f.innerHTML=`<div class="fbar"><b>${esc(t.name)}</b><button class="btn small" type="button">← Zurück zum Agendapunkt</button></div><iframe title="${esc(t.name)}" src="${t.href}${LOCAL?"?local=1":""}"></iframe>`;
-      f.querySelector("button").onclick=()=>{frameTool=null;renderTop();};main.append(f);return;}
+    if(showVeto)vetoBanner();
+    const tools=ROWS(it),dig=tools.filter(t=>t.art==="digital"&&t.href),ana=tools.filter(t=>!dig.includes(t));
     if(!tools.length){const n=document.createElement("div");n.className="notool";n.textContent="Für diesen Punkt ist kein Werkzeug geplant. Einfach besprechen.";main.append(n);return;}
-    const g=document.createElement("div");g.className="tcards";tools.forEach(t=>g.append(toolCard(t)));main.append(g);
+    if(dig.length){
+      // digitale Werkzeuge direkt eingebettet; bei mehreren per Reiter umschalten (iframes bleiben geladen)
+      if(!dig.some(t=>t.id===frameTool))frameTool=dig[0].id;
+      const f=document.createElement("div");f.className="frame";
+      const bar=document.createElement("div");bar.className="fbar";
+      bar.innerHTML=dig.length>1?`<span class="tabs">${dig.map(t=>`<button type="button" class="c-${t.color}" data-t="${t.id}">${esc(t.name)}</button>`).join("")}</span>`:`<b>${esc(dig[0].name)}</b>`;
+      const nt=document.createElement("a");nt.className="btn small";nt.target="_blank";nt.rel="noopener";nt.textContent="In neuem Tab ↗";bar.append(nt);f.append(bar);
+      const frames=dig.map(t=>{const fr=document.createElement("iframe");fr.title=t.name;fr.dataset.t=t.id;fr.src=`${t.href}?embed=1${LOCAL?"&local=1":""}${hostCode(it,t)}`;f.append(fr);return fr;});
+      const show=()=>{frames.forEach(fr=>fr.hidden=fr.dataset.t!==frameTool);bar.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===frameTool)));
+        const t=toolById(frameTool);nt.href=`${t.href}${LOCAL?"?local=1":""}`;};
+      bar.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{frameTool=b.dataset.t;show();});
+      show();main.append(f);
+    }
+    if(ana.length){const g=document.createElement("div");g.className="tcards"+(dig.length?" small":"");ana.forEach(t=>g.append(toolCard(t)));main.append(g);}
+  }
+  // Begriffssammlung und Agendafindung vor Ort direkt als Moderation starten, mit festem Code pro Agendapunkt
+  function hostCode(it,t){
+    if(t.id!=="begriffssammlung"&&t.id!=="agendafindung-vorort")return "";
+    S.codes=S.codes||{};const k=it.id+":"+t.id;
+    if(!S.codes[k]){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=new Uint32Array(5);crypto.getRandomValues(a);S.codes[k]=[...a].map(x=>A[x%A.length]).join("");save();}
+    return "&m="+S.codes[k];
+  }
+  function vetoBanner(){
+    const main=$("dMain");if(main.querySelector(".veto"))return;
+    const v=document.createElement("div");v.className="veto";v.innerHTML=`<span>Veto! Jemand hat den Joker gezogen. Der Timer ist angehalten.</span><span><button class="btn small" style="background:#fff" type="button" data-n>Nächster Punkt</button> <button class="btn small" style="color:#fff;border-color:#fff" type="button" data-g>Weitermachen</button></span>`;
+    main.prepend(v);v.querySelector("[data-n]").onclick=()=>go(S.cur+1);v.querySelector("[data-g]").onclick=()=>{showVeto=false;v.remove();};
   }
   go(S.cur);
 }

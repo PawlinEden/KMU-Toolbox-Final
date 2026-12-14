@@ -283,6 +283,11 @@ body.clean .h-bar:hover{opacity:1}
 .mode.on{border-color:var(--orange)}
 .mode:not(.on):hover{border-color:#d8cfc2}
 </style>
+<style>
+html.embed #hTimer,html.embed a[href^="index.html"],html.embed .backlink,html.embed .modes{display:none!important}
+html.embed body{background:transparent}
+</style>
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
 </head>
 <body style="--tool:var(--lila)">
 
@@ -1040,7 +1045,7 @@ function startHost(code){
     $("hQr").innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});$("hCode").textContent=code;
     const short=new URL(location.href);$("hUrl").textContent=short.host+short.pathname.replace(/index\.html$/,"");
   }
-  history.replaceState(null,"",hostUrl(code));showJoin();render();save();tickHost();setInterval(tickHost,200);
+  history.replaceState(null,"",hostUrl(code)+(document.documentElement.classList.contains("embed")?"&embed=1":""));showJoin();render();save();tickHost();setInterval(tickHost,200);
   document.fonts?.ready.then(()=>S.phase==="cloud"&&layoutCloud());
   conn=connect(code,S.broker,(sub,m)=>{if(sub==="in")handleIn(m);},st=>{
     setStatus("hStatus",st,st==="on"?"live verbunden":st==="err"?"Verbindung unterbrochen, versuche erneut":"verbinde…");if(st==="on")publish();

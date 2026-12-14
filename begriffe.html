@@ -293,6 +293,11 @@ body.clean .h-bar:hover{opacity:1}
 .hidden-list button{border:0;background:var(--white);border-radius:999px;padding:.3em .9em;cursor:pointer;font-weight:600}
 </style>
 <link rel="stylesheet" href="lib/cd.css">
+<style>
+html.embed #hTimer,html.embed a[href^="index.html"],html.embed .backlink,html.embed .modes{display:none!important}
+html.embed body{background:transparent}
+</style>
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");</script>
 </head>
 <body style="--tool:var(--blau)">
 
@@ -1009,7 +1014,7 @@ function startHost(code){
     $("hQr").innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});$("hCode").textContent=code;
     const short=new URL(location.href);$("hUrl").textContent=short.host+short.pathname;
   }
-  history.replaceState(null,"",hostUrl(code));showJoin();render();save();tickHost();setInterval(tickHost,200);
+  history.replaceState(null,"",hostUrl(code)+(document.documentElement.classList.contains("embed")?"&embed=1":""));showJoin();render();save();tickHost();setInterval(tickHost,200);
   document.fonts?.ready.then(()=>S.visible&&layoutCloud());
   $("addWord").focus();
   conn=connect(code,S.broker,(sub,m)=>{if(sub==="in")handleIn(m);},st=>{
