@@ -88,6 +88,11 @@ h1,h2,h3{font-family:var(--head);font-weight:900;line-height:1.15;margin:0}
 .tchip .i{border:0;background:none;padding:0 0 0 4px;cursor:pointer;font-weight:800;color:inherit;opacity:.7}
 .c-lila{--c:var(--lila)}.c-blau{--c:var(--blau)}.c-gruen{--c:#9DBB6B;--tc:var(--ink)}.c-orange{--c:var(--orange)}.c-rosa{--c:var(--rosa)}
 .none{font-size:.9rem;color:var(--ink-2);margin-top:8px}
+.more{margin-top:12px}
+.more .lbl{font-size:.8rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.more .sugg{margin-top:6px}
+.more .tchip:not([aria-pressed="true"]){border-style:dashed;opacity:.6}
+.more .tchip:hover{opacity:1}
 /* Fertig */
 .links{display:grid;gap:12px}
 .lk{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;background:var(--creme);border-radius:6px;padding:14px}
@@ -378,6 +383,14 @@ function planView(){
     b.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest(".i")){e.preventDefault();tog();}};
     return b;
   }
+  function whyNot(t,ph){const g=t.tags||{},sz=sizeOf(P.people);
+    if(sz&&!g.groesse)return "Gruppengröße noch offen";
+    if(sz&&!g.groesse.includes(sz)){const r=g.groesse.map(x=>(x.match(/\((.*)\)/)||[])[1]).filter(Boolean);
+      const lo=r.length?r[0].split("–")[0]:"",hi=r.length?r[r.length-1].split("–")[1]:"";
+      return lo&&hi?`eher für ${lo} bis ${hi} Personen`:"andere Gruppengröße";}
+    if(P.setting&&g.setting&&!g.setting.includes(P.setting))return P.setting==="Präsenz"?"nicht vor Ort":"nicht "+P.setting.toLowerCase();
+    if(g.phase&&!g.phase.some(p=>ph.includes(p)))return "eher "+g.phase.map(p=>p==="Abschluss"?"zum Abschluss":p==="Einstieg"?"zum Einstieg":p.toLowerCase()).join(" oder ");
+    return "";}
   function renderTools(){
     const box=$("pTools");box.innerHTML="";
     const sz=sizeOf(P.people);$("tFit").textContent=[P.people?P.people+" Personen":"",P.setting==="Präsenz"?"vor Ort":P.setting].filter(Boolean).join(", ")||"deinem Meeting";
@@ -388,12 +401,19 @@ function planView(){
       d.innerHTML=`<h3>${i+1}. ${esc(it.title||"Ohne Titel")} <small>${it.min} Min</small></h3>`;
       const s=document.createElement("div");s.className="sugg";
       // vorhandene Auswahl (auch Werkzeuge, die nicht mehr passen) zuerst
-      it.tools.filter(id=>!cand.some(t=>t.id===id)).forEach(id=>{const t=toolById(id);if(t)s.append(chip(t,it));});
       const ph=i===0?["Einstieg","Hauptteil"]:i===P.items.length-1?["Hauptteil","Abschluss","Zwischendurch"]:["Hauptteil","Zwischendurch"];
       const list=cand.filter(t=>!t.tags.phase||t.tags.phase.some(p=>ph.includes(p))).sort((a,b)=>(minNeed(a)>it.min)-(minNeed(b)>it.min));
+      it.tools.filter(id=>!list.some(t=>t.id===id)).forEach(id=>{const t=toolById(id);if(t)s.append(chip(t,it));});
       list.forEach(t=>s.append(chip(t,it,minNeed(t)>it.min?"braucht mehr Zeit":"")));
       if(!s.children.length)s.innerHTML=`<span class="none">Keine passenden Vorschläge für diese Größe.</span>`;
-      d.append(s);box.append(d);
+      d.append(s);
+      const rest=T.tools.filter(t=>t.id!=="agendafindung"&&t.id!=="stimmungsampel"&&!list.includes(t)&&!it.tools.includes(t.id));
+      if(rest.length){
+        const m=document.createElement("div");m.className="more";m.innerHTML=`<div class="lbl">Weitere Werkzeuge</div>`;
+        const r=document.createElement("div");r.className="sugg";
+        rest.forEach(t=>r.append(chip(t,it,whyNot(t,ph))));m.append(r);d.append(m);
+      }
+      box.append(d);
     });
   }
   function info(t){
